@@ -18,7 +18,7 @@ const Awan = {
 /* bentuk panggilan dibuat sama dengan penyimpanan di Claude, jadi room.js tidak perlu tahu server mana yang dipakai */
 Awan.db = {
   doc(p) {
-    const b = p.split('/'), id = b[b.length - 1], hewan = b.length === 4, ref = () => Awan.r.ref(hewan ? p : p + '/info'), coba = f => f().catch(e => { throw Awan.galat(e); });
+    const b = p.split('/'), id = b[b.length - 1], hewan = b.length === 4, ref = () => Awan.r.ref(hewan ? p : p + '/info'), coba = f => (Awan.sambung(), f()).catch(e => { throw Awan.galat(e); });
     return {
       set: v => coba(() => { if (!hewan) return ref().set({ nama: v.nama, oleh: v.oleh, t: v.t }); const { oleh, ...isi } = v; return ref().set({ oleh, j: JSON.stringify(isi) }); }),
       delete: () => coba(async () => { await ref().remove(); if (!hewan) { Awan.lupa(id); await new Promise(r => setTimeout(r, 800)); await Awan.r.ref(p + '/langsung').remove(); } }),
