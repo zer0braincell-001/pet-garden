@@ -1,0 +1,31 @@
+# Pet Garden
+
+Pembuat hewan 3D bergaya piksel untuk anjing dan kucing, langsung di browser. Tanpa proses build.
+
+- Pilih ras, lalu ubah badan, kaki, kepala, telinga, ekor, bulu, dan baju
+- Pakai foto wajah hewanmu dengan tiga pin: dua mata dan hidung
+- Lukis corak langsung di badannya
+- Lepas ke teras: kolam koi, jalur lompat, bola, laser, menara kucing, dan genteng
+
+## Menjalankan
+
+```
+python3 -m http.server 8000
+```
+
+Buka `http://localhost:8000`.
+
+## Isi
+
+| Berkas | Tugas |
+|---|---|
+| `engine.js` | Bentuk dari SDF, bulu, pose, kaki, dan kanvas lukis. Tidak tahu spesies apa pun |
+| `spesies-anjing.js` | Modul inti: ras, ukuran, dan gerak anjing |
+| `spesies-kucing.js` | Add-on kucing. Hapus tag `<script>`-nya dan situs jadi pembuat anjing saja |
+| `teras.js` | Dunia teras dan perilaku hewan |
+| `room.js` | Room bersama. Hanya aktif di dalam Claude, karena memakai penyimpanan artifact |
+| `app.js` | Editor, foto, suara, dan sentuhan |
+
+Foto diproses di browser dan disimpan di perangkat pengguna.
+
+Memakai [three.js](https://threejs.org) r147. Terinspirasi dari [dog3d](https://dog3d.pages.dev/), kodenya ditulis dari nol.
