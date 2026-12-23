@@ -29,7 +29,7 @@
   st.warga = Array.isArray(semula.warga) ? semula.warga.slice(0, MAKS).map(w => ({ cfg: bersih(w?.cfg), nama: String(w?.nama || '').slice(0, 16), foto: bersihFoto(w?.foto) })).filter(w => w.cfg) : TETANGGA.map(([s, r, n], i) => ({ cfg: Object.assign(dariRas(s, r), { seed: i * 3 + 2, baju: ['polos', 'polos', 'lonceng', 'syal'][i % 4] }), nama: n, foto: null }));
   /* saat mengubah warga, isi editor ditukar dengan warga itu dan hewan utama dititipkan di sini */
   let titip = null, diubah = null, rm = null; const samakan = () => { if (diubah) Object.assign(diubah, { cfg: st.cfg[st.sp], foto: st.foto[st.sp] || null, nama: st.nama[st.sp] || SEM[st.sp].nama }); };
-  let tulis; const catat = () => { clearTimeout(tulis); tulis = setTimeout(() => { const d = data(); try { localStorage.setItem(KUNCI, JSON.stringify(d)); } catch { } if (rm && diubah) rm.simpan(diubah); }, 400); };
+  let tulis, penuhT = 0; const catat = () => { clearTimeout(tulis); tulis = setTimeout(() => { const d = data(); try { localStorage.setItem(KUNCI, JSON.stringify(d)); penuhT = 0; } catch { if (!penuhT) { penuhT = 1; ujar('Penyimpanan browser penuh, perubahan terakhir tidak tersimpan. Hapus beberapa foto dulu.', 6000); } } if (rm && diubah) rm.simpan(diubah); }, 400); };
   const ringkas = f => f ? { src: f.src, pin: f.pin, bulu: f.bulu, toon: f.toon } : null;
   const data = () => { samakan(); const u = titip || st; return { sp: u.sp, cfg: u.cfg, foto: Object.fromEntries(Object.entries(u.foto).map(([k, f]) => [k, ringkas(f)])), nama: u.nama, tab: st.tab, suara: st.suara, warga: st.warga.map(w => ({ cfg: w.cfg, nama: w.nama, foto: ringkas(w.foto) })) }; };
   window.claude?.hot?.snapshot?.(() => data());
@@ -65,6 +65,20 @@
   /* ---------- panel ---------- */
   const kartu = (id, nama, aktif, d) => `<button class="b k" id="${d}-${id}" data-${d}="${id}" aria-pressed="${aktif}"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><span>${nama}</span></button>`;
   const geserS = (k, n) => `<label class="s"><span>${n}</span><input type="range" id="v-${k}" data-v="${k}" min="0" max="100" value="${cfg().v[k]}" style="--p:${cfg().v[k]}%"></label>`;
+  const kodeOpsi = { semua: false, foto: true }; let muatYakin = '';
+  function buatKode() {
+    let o; if (kodeOpsi.semua) { o = Object.assign({ kebun: 1 }, data()); if (!kodeOpsi.foto) { o.foto = {}; o.warga = o.warga.map(w => Object.assign({}, w, { foto: null })); } } else o = Object.assign({}, cfg(), { n: st.nama[st.sp] }, kodeOpsi.foto && st.foto[st.sp] ? { f: ringkas(st.foto[st.sp]) } : {});
+    return btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  }
+  function muatKode(teks) {
+    let o; try { o = JSON.parse(decodeURIComponent(escape(atob(teks.replace(/\s+/g, ''))))); } catch { } const info = x => { $('info').textContent = x; };
+    if (o?.kebun) {
+      if (!Spesies.urutan.some(q => bersih(o.cfg?.[q]))) return info('Kode itu tidak terbaca. Pastikan tersalin utuh.'); const W = (Array.isArray(o.warga) ? o.warga : []).slice(0, MAKS).map(w => ({ cfg: bersih(w?.cfg), nama: String(w?.nama || '').slice(0, 16) || 'Hewan', foto: bersihFoto(w?.foto) })).filter(w => w.cfg);
+      if (muatYakin !== teks) { muatYakin = teks; return info(`Ini mengganti semua hewan di sini dengan ${W.length + 1} hewan dari kode. Tekan Muat sekali lagi untuk lanjut.`); }
+      muatYakin = ''; if (diubah) selesaiUbah(); if (rm) tinggalkan(); kosongkan(); riwayat.length = 0; for (const q of Spesies.urutan) { const c = bersih(o.cfg?.[q]); st.cfg[q] = c && c.sp === q ? c : dariRas(q, SEM[q].defaultRas); st.foto[q] = bersihFoto(o.foto?.[q]); st.nama[q] = String(o.nama?.[q] || '').slice(0, 16); } st.warga = W; if (Object.hasOwn(SEM, o.sp)) st.sp = o.sp; terap(); for (const q of Spesies.urutan) muatFoto(q); gambar(); return $('info').textContent = `Seluruh kebun dimuat, ${W.length + 1} hewan.`;
+    }
+    const n = bersih(o); if (!n) return info('Kode itu tidak terbaca. Pastikan tersalin utuh.'); ingat(); st.sp = n.sp; st.cfg[n.sp] = n; if (o.n) st.nama[n.sp] = String(o.n).slice(0, 16); const f = bersihFoto(o.f); st.foto[n.sp] = f; terap(); if (f) muatFoto(n.sp); gambar(); $('info').textContent = `${st.nama[n.sp] || 'Hewan'} dimuat${f ? ' lengkap dengan fotonya' : ''}.`;
+  }
   const asal = () => st.foto[st.sp] ? 'Ikut foto' : 'Ikut corak';
   /* pemilih cat: dipakai di tab Warna (semua bagian) dan di tab bagian masing-masing */
   function catUI(daftar, judul) {
@@ -84,8 +98,8 @@
     if (t === 'warna') h = `<h2>Warna dan pola</h2>${st.foto[st.sp] ? catUI(Object.keys(NAMA_CAT), 'Cat per bagian, di atas foto') + '<h3>Corak</h3><p>Corak dan warna dasar tertutup foto. Hapus foto untuk melihatnya.</p>' : ''}<div class="r">` + Object.entries(NAMA_POLA).map(([k, n]) => `<button class="b k" id="pat-${k}" data-pat="${k}" aria-pressed="${c.pat === k}">${n}</button>`).join('') + `</div><h3>Warna</h3><div class="w3">` + [['c0', 'Dasar', c.c[0]], ['c1', 'Corak', c.c[1]], ['c2', 'Terang', c.c[2]], ['nose', 'Hidung', c.nose]].concat(S.mataCelah ? [['iris', 'Mata', c.iris]] : []).map(([k, n, w]) => `<label>${n}<input type="color" id="w-${k}" data-w="${k}" value="${w}"></label>`).join('') + '</div><h3>Letak corak</h3><div class="r"><button class="b k" id="seed">Geser corak</button></div>' + (st.foto[st.sp] ? '' : catUI(Object.keys(NAMA_CAT), 'Cat per bagian'));
     if (t === 'lukis') h = panelLukis(c); siapLukis();
     if (t === 'foto') h = panelFoto(S);
-    if (t === 'kode') h = '<h2>Kode hewan</h2><p>Salin kode ini untuk memindahkan hewanmu ke perangkat lain, atau tempel kode orang lain lalu muat. Foto tidak ikut di dalam kode.</p><textarea id="teks" spellcheck="false" aria-label="Kode hewan"></textarea><div class="r" style="margin-top:8px"><button class="b k u" id="salin">Salin</button><button class="b k" id="muat">Muat</button></div><p id="info" role="status" style="margin-top:10px"></p>';
-    isi.innerHTML = h; if (t === 'kode') $('teks').value = btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({}, c, { n: st.nama[st.sp] })))));
+    if (t === 'kode') h = `<h2>Pindahkan hewan</h2><p>Salin kodenya, buka Pet Garden di tempat lain, tempel di sini, lalu tekan Muat.${kodeOpsi.foto ? ' Kode ini berisi foto, jadi kirim ke orang yang kamu percaya saja.' : ''}</p><div class="r" style="margin-bottom:10px"><button class="b k" id="kodeSatu" aria-pressed="${!kodeOpsi.semua}">Hewan ini</button><button class="b k" id="kodeSemua" aria-pressed="${kodeOpsi.semua}">Seluruh kebun</button><button class="b k" id="kodeFoto" aria-pressed="${kodeOpsi.foto}">Dengan foto</button></div><textarea id="teks" spellcheck="false" aria-label="Kode hewan"></textarea><div class="r" style="margin-top:8px"><button class="b k u" id="salin">Salin</button><button class="b k" id="tempelBaru">Kosongkan</button><button class="b k" id="muat">Muat</button></div><p id="info" role="status" style="margin-top:10px"></p>`;
+    isi.innerHTML = h; if (t === 'kode') $('teks').value = buatKode();
     for (const [id, cc, f] of gb) minta($(id).querySelector('img'), cc, f); if (t === 'foto') pasangPin(); $('urung').disabled = !riwayat.length;
   }
   const ARAH = { Depan: [0, .12], Kiri: [1.57, .15], Kanan: [-1.57, .15], Belakang: [3.14, .2], Atas: [.4, 1.05] };
@@ -143,7 +157,8 @@
     else if (b.id === 'seed') { ingat(); c.seed = (c.seed + 1.7) % 90; }
     else if (b.id === 'ganti') return $('berkas').click(); else if (b.id === 'hapusFoto') st.foto[st.sp] = null; else if (b.id === 'toon') st.foto[st.sp].toon = !st.foto[st.sp].toon;
     else if (b.id === 'salin') { try { await navigator.clipboard.writeText($('teks').value); $('info').textContent = 'Kode tersalin.'; } catch { $('teks').select(); $('info').textContent = 'Kodenya sudah dipilih, salin dengan Ctrl+C.'; } return; }
-    else if (b.id === 'muat') { let o; try { o = JSON.parse(decodeURIComponent(escape(atob($('teks').value.trim())))); } catch { } const n = bersih(o); if (!n) return void ($('info').textContent = 'Kode itu tidak terbaca. Pastikan tersalin utuh.'); ingat(); st.sp = n.sp; st.cfg[n.sp] = n; if (o.n) st.nama[n.sp] = String(o.n).slice(0, 16); terap(); gambar(); $('info').textContent = 'Hewan dimuat.'; return; } else return;
+    else if (b.id === 'muat') return muatKode($('teks').value); else if (b.id === 'tempelBaru') { $('teks').value = ''; return $('teks').focus(); }
+    else if (b.id === 'kodeSatu' || b.id === 'kodeSemua') kodeOpsi.semua = b.id === 'kodeSemua'; else if (b.id === 'kodeFoto') kodeOpsi.foto = !kodeOpsi.foto; else return;
     const fk = b.id; terap(); gambar(); ($(fk)?.offsetParent ? $(fk) : $('cat-' + d.lepas))?.focus({ preventScroll: true });
   });
   $('tabs').addEventListener('click', e => { const k = e.target.closest('[data-tab]')?.dataset.tab; if (!k) return; st.tab = k; gambar(); $('isi').scrollTop = 0; $('tab-' + k).focus({ preventScroll: true }); $('tab-' + k).scrollIntoView({ block: 'nearest', inline: 'nearest' }); catat(); });
