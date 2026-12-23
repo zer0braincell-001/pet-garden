@@ -24,8 +24,8 @@
   const st = { sp: Object.hasOwn(SEM, semula.sp) ? semula.sp : awal, cfg: {}, foto: {}, nama: {}, tab: Object.hasOwn(TAB, semula.tab) ? semula.tab : 'ras', suara: semula.suara !== false };
   for (const s of Spesies.urutan) { st.cfg[s] = bersih(semula.cfg?.[s]) || dariRas(s, SEM[s].defaultRas); if (st.cfg[s].sp !== s) st.cfg[s] = dariRas(s, SEM[s].defaultRas); st.foto[s] = bersihFoto(semula.foto?.[s]); st.nama[s] = String(semula.nama?.[s] || '').slice(0, 16); }
   /* penghuni teras: tiap warga punya bentuk, nama, dan foto sendiri */
-  const TETANGGA = [['kucing', 'telon', 'Cemong'], ['anjing', 'corgi', 'Molen'], ['kucing', 'hitam', 'Kopi'], ['anjing', 'husky', 'Es Teh'], ['kucing', 'bsh', 'Bakpao'], ['kucing', 'siam', 'Susu'], ['anjing', 'pug', 'Onde'], ['kucing', 'kelabu', 'Abu'], ['anjing', 'dalmatian', 'Tahu'], ['kucing', 'persia', 'Mantu']].filter(x => Object.hasOwn(SEM, x[0]));
-  const NAMA_BARU = ['Oyen', 'Mochi', 'Kuro', 'Cilok', 'Tempe', 'Lontong', 'Boba', 'Kecap', 'Seblak', 'Nastar', 'Dodol', 'Pempek', 'Cireng', 'Klepon'], MAKS = 20;
+  const TETANGGA = [['kucing', 'telon', 'Cemong'], ['anjing', 'corgi', 'Molen'], ['kucing', 'hitam', 'Kopi'], ['anjing', 'husky', 'Es Teh'], ['kucing', 'bsh', 'Bakpao'], ['kucing', 'siam', 'Susu'], ['anjing', 'pug', 'Onde'], ['kucing', 'kelabu', 'Abu'], ['anjing', 'dalmatian', 'Tahu'], ['kucing', 'persia', 'Mantu'], ['anjing', 'golden', 'Madu'], ['kucing', 'mainecoon', 'Rendang'], ['anjing', 'shiba', 'Risol'], ['kucing', 'ragdoll', 'Klepon']].filter(x => Object.hasOwn(SEM, x[0]));
+  const NAMA_BARU = ['Oyen', 'Mochi', 'Kuro', 'Cilok', 'Tempe', 'Lontong', 'Boba', 'Kecap', 'Seblak', 'Nastar', 'Dodol', 'Pempek', 'Cireng', 'Bakso', 'Sate', 'Kerupuk', 'Lemper', 'Terasi', 'Jamu', 'Srikaya', 'Gembul', 'Kunyit'], MAKS = 30;
   st.warga = Array.isArray(semula.warga) ? semula.warga.slice(0, MAKS).map(w => ({ cfg: bersih(w?.cfg), nama: String(w?.nama || '').slice(0, 16), foto: bersihFoto(w?.foto) })).filter(w => w.cfg) : TETANGGA.map(([s, r, n], i) => ({ cfg: Object.assign(dariRas(s, r), { seed: i * 3 + 2, baju: ['polos', 'polos', 'lonceng', 'syal'][i % 4] }), nama: n, foto: null }));
   /* saat mengubah warga, isi editor ditukar dengan warga itu dan hewan utama dititipkan di sini */
   let titip = null, diubah = null, rm = null; const samakan = () => { if (diubah) Object.assign(diubah, { cfg: st.cfg[st.sp], foto: st.foto[st.sp] || null, nama: st.nama[st.sp] || SEM[st.sp].nama }); };
@@ -206,14 +206,14 @@
   });
   G.addEventListener('pointermove', e => {
     if (jari.has(e.pointerId)) jari.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (cubit) { if (jari.size < 2) return; const q = ukurCubit(), k = cubit.d / q.d, s = Math.atan2(Math.sin(q.s - cubit.s), Math.cos(q.s - cubit.s)); if (mode === 'teras') { teras.jarak = clamp(teras.jarak * k, .3, 1.9); teras.az += s; teras.geser(q.x - cubit.x, q.y - cubit.y, G.clientHeight); } else { zoom = clamp(zoom * k, .45, 1.6); az -= (q.x - cubit.x) * .009; el = clamp(el + (q.y - cubit.y) * .006, -.05, 1.1); } cubit = q; return; }
+    if (cubit) { if (jari.size < 2) return; const q = ukurCubit(), k = cubit.d / q.d, s = Math.atan2(Math.sin(q.s - cubit.s), Math.cos(q.s - cubit.s)); if (mode === 'teras') { teras.jarak = clamp(teras.jarak * k, .3, 3.2); teras.az += s; teras.geser(q.x - cubit.x, q.y - cubit.y, G.clientHeight); } else { zoom = clamp(zoom * k, .45, 1.6); az -= (q.x - cubit.x) * .009; el = clamp(el + (q.y - cubit.y) * .006, -.05, 1.1); } cubit = q; return; }
     const r = G.getBoundingClientRect(); tunjuk = [(e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1]; if (melukis()) { const L = $('kuasLing'), D = Math.max(6, pikselKuas() * 2); L.hidden = e.pointerType === 'touch'; L.style.width = L.style.height = D + 'px'; L.style.transform = `translate(${e.clientX - r.left - D / 2}px,${e.clientY - r.top - D / 2}px)`; if (gores) { for (const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) coret(q); return; } }
     if (!tarik) return; const dx = e.clientX - tarik.x, dy = e.clientY - tarik.y; tarik.x = e.clientX; tarik.y = e.clientY;
     if (mode === 'teras') { if (tarik.putar) teras.az -= dx * .006; else if (Math.hypot(e.clientX - tarik.x0, e.clientY - tarik.y0) > 6) teras.geser(dx, dy, G.clientHeight); return; }
     if (elus) { arahkan(e, cam); const h = kena(pet); if (h) belai(Math.min(.12, Math.hypot(dx, dy) * .006), h.point); } else { az -= dx * .009; el = clamp(el + dy * .006, -.05, 1.1); geser = 1.5; }
   });
   const lepas = e => { jari.delete(e.pointerId); if (cubit) { if (!jari.size) cubit = null; tarik = null; return; } if (mode === 'teras' && tarik && e.type === 'pointerup' && Math.hypot(e.clientX - tarik.x0, e.clientY - tarik.y0) < 7) ketukTeras(e); tarik = null; elus = false; selesaiGores(); }; G.addEventListener('pointerup', lepas); G.addEventListener('pointercancel', lepas); G.addEventListener('pointerleave', () => { tunjuk = null; $('kuasLing').hidden = true; });
-  G.addEventListener('wheel', e => { e.preventDefault(); const k = Math.exp(e.deltaY * .001); if (mode === 'teras') teras.jarak = clamp(teras.jarak * k, .3, 1.9); else zoom = clamp(zoom * k, .55, 1.6); }, { passive: false });
+  G.addEventListener('wheel', e => { e.preventDefault(); const k = Math.exp(e.deltaY * .001); if (mode === 'teras') teras.jarak = clamp(teras.jarak * k, .3, 3.2); else zoom = clamp(zoom * k, .55, 1.6); }, { passive: false });
 
   /* ---------- teras ---------- */
   let pilih = null, pulang = null, pulangT;
@@ -234,12 +234,12 @@
     if (id === 'usirW') { if (teras.ikut === pilih) teras.ikut = null; const w = pilih.w, i = st.warga.indexOf(w); if (rm) rm.hapus(w); else st.warga.splice(i, 1); teras.agen = teras.agen.filter(a => a !== pilih); teras.scene.remove(pilih.pet.root); pulang = { w, i, A: pilih }; pilih = null; clearTimeout(pulangT); pulangT = setTimeout(() => { pulang = null; bar(); }, 7000); catat(); }
     else if (id === 'batal') { if (rm) { rm.w.set(pulang.w.id, pulang.w); rm.simpan(pulang.w); } else st.warga.splice(pulang.i, 0, pulang.w); teras.agen.push(pulang.A); teras.scene.add(pulang.A.pet.root); pulang = null; clearTimeout(pulangT); catat(); }
     else if (id === 'lepasW') pilih = null;
-    else if (id === 'tambahW') { const s = acakIdx(Spesies.urutan), pakai = (rm ? [...rm.w.values()] : st.warga).map(w => w.nama), n = NAMA_BARU.filter(x => !pakai.includes(x)), w = { cfg: Object.assign(dariRas(s, acakIdx(Object.keys(SEM[s].ras))), { seed: Math.random() * 80 }), nama: acakIdx(n.length ? n : NAMA_BARU), foto: null }; if (rm) { w.id = idAcak(); w.oleh = Lan.aku; rm.w.set(w.id, w); rm.simpan(w); } else st.warga.push(w); pilih = datangkan(w); pilih.x = clamp(teras.fokus.x, -4, 4); pilih.z = Math.max(1.5, teras.fokus.z); if (teras.nabrak(pilih.x, pilih.z)) { pilih.x = 0; pilih.z = 2.5; } teras.emosi(pilih, 'hati', '#ff5a7a', 3); ujar(w.nama + ' datang. Ubah kalau mau bentuk lain.', 3500); catat(); }
+    else if (id === 'tambahW') { const s = acakIdx(Spesies.urutan), pakai = (rm ? [...rm.w.values()] : st.warga).map(w => w.nama), n = NAMA_BARU.filter(x => !pakai.includes(x)), w = { cfg: Object.assign(dariRas(s, acakIdx(Object.keys(SEM[s].ras))), { seed: Math.random() * 80 }), nama: acakIdx(n.length ? n : NAMA_BARU), foto: null }; if (rm) { w.id = idAcak(); w.oleh = Lan.aku; rm.w.set(w.id, w); rm.simpan(w); } else st.warga.push(w); pilih = datangkan(w); [pilih.x, pilih.z] = teras.nabrak(teras.fokus.x, teras.fokus.z) ? teras.titikBebas(teras.fokus) : [teras.fokus.x, teras.fokus.z]; teras.emosi(pilih, 'hati', '#ff5a7a', 3); ujar(w.nama + ' datang. Ubah kalau mau bentuk lain.', 3500); catat(); }
     bar(); $('bar').querySelector('button')?.focus({ preventScroll: true });
   });
   function masukTeras() {
     if (mode === 'teras') return; if (pet.bajuMesh) pet.bajuMesh.visible = true; if (pet.leher) pet.leher.visible = true; const baru = selesaiUbah(); mode = 'teras'; document.body.classList.add('teras'); dengkur(0); if (!teras) { teras = new Teras(); teras.padaEmo = (A, n, w, j) => { if (rm?.net && !teras.pasif && A.w?.id) rm.net.emit('emo', [A.w.id, n, w, j]).catch(() => { }); }; const j = new Date().getHours(); malam(j < 6 || j >= 18); } else malam(teras.gelap);
-    isiTeras(); pilih = baru; bar(); rm?.tampil(true); if (!baru) { teras.fokus.set(0, 0, .8); teras.ikut = null; } ujar(matchMedia('(pointer:coarse)').matches ? 'Geser untuk jalan-jalan, cubit untuk zoom, putar dua jari untuk berkeliling' : 'Geser untuk jalan-jalan, scroll untuk zoom, klik kanan sambil geser untuk memutar', 7000); ukur();
+    isiTeras(); pilih = baru; bar(); rm?.tampil(true); if (!baru) { teras.fokus.set(0, 0, .8); teras.ikut = teras.terbang = null; } ujar(matchMedia('(pointer:coarse)').matches ? 'Geser untuk jalan-jalan, cubit untuk zoom, putar dua jari untuk berkeliling' : 'Geser untuk jalan-jalan, scroll untuk zoom, klik kanan sambil geser untuk memutar', 7000); ukur();
   }
   /* isi teras dari sumber yang aktif: teras sendiri atau room */
   function isiTeras() {
@@ -265,7 +265,7 @@
     },
     pergi(w) { const A = agenDari(w); if (!A) return; teras.agen = teras.agen.filter(a => a !== A); lepasAgen(A); if (teras.ikut === A) teras.ikut = null; if (pilih === A) { pilih = null; bar(); } if (diubah === w) { ujar('Hewan ini baru saja dikeluarkan dari room.', 4000); } },
     aksi(d) {
-      if (rm !== r || mode !== 'teras' || !d || typeof d !== 'object') return; const a = v => Number.isFinite(v) ? clamp(v, -30, 30) : 0;
+      if (rm !== r || mode !== 'teras' || !d || typeof d !== 'object') return; const a = v => Number.isFinite(v) ? clamp(v, -60, 60) : 0;
       if (d.t === 'pakan') tabur(a(d.x), a(d.z)); if (d.t === 'sapa') { const A = teras.agen.find(q => q.w?.id === d.k); if (A) sapaHewan(A); } if (teras.pasif) return; if (d.t === 'laser' && !teras.nabrak(a(d.x), a(d.z))) nyalaLaser(a(d.x), a(d.z)); if (d.t === 'bola') teras.tendang(a(d.x), a(d.z), 7);
     },
     emo(d) { if (rm !== r || mode !== 'teras' || !Array.isArray(d) || !Object.hasOwn(PIX, d[1]) || !HEX.test(d[2])) return; const A = teras.agen.find(q => q.w?.id === d[0]); if (A) teras.emosi(A, d[1], d[2], clamp(d[3] | 0, 1, 5), true); },
@@ -303,14 +303,14 @@
   function tabur(x, z) { const K = teras.kolam, D = Math.hypot(x - K[0], z - K[1]), q = Math.min(1, (K[2] - .8) / (D || 1)); teras.pakan = { x: K[0] + (x - K[0]) * q, z: K[1] + (z - K[1]) * q, sisa: 6 }; teras.riakDi(teras.pakan.x, teras.pakan.z); }
   function sapaHewan(A) { A.pet.suka = 2; if (!teras.pasif && !teras.sibuk(A)) { A.mau = 'duduk'; A.sisa = 2.5; } teras.emosi(A, 'hati', '#ff5a7a', 4, true); }
   function nyalaLaser(x, z) { teras.laser = { x, z, sisa: 7 }; for (const A of teras.agen) if (A.cd > 3.9) A.cd = 3; }
-  function keluarTeras() { if (mode !== 'teras') return; pilih = null; mode = 'meja'; rm?.tampil(false); if (!$('dlg').hidden) bukaDialog(false); document.body.classList.remove('teras'); $('stage').classList.remove('malam'); teras.buangMilik(); pet.root.position.set(0, 0, 0); pet.root.rotation.y = 0; pet.act = 'diam'; meja.add(pet.root); $('label').hidden = true; gambar(); sapa(); ukur(); }
+  function keluarTeras() { if (mode !== 'teras') return; pilih = null; mode = 'meja'; rm?.tampil(false); if (!$('dlg').hidden) bukaDialog(false); document.body.classList.remove('teras'); $('stage').classList.remove('malam'); teras.buangMilik(); pet.root.position.set(0, 0, 0); pet.root.rotation.y = 0; pet.root.visible = true; pet.root.rotation.z = 0; pet.U.uSalju.value = 0; pet.lod(0); pet.act = 'diam'; meja.add(pet.root); $('label').hidden = true; gambar(); sapa(); ukur(); }
   function malam(m) { teras.malam(m); $('stage').classList.toggle('malam', m); $('waktu').textContent = m ? 'Siang' : 'Malam'; }
   $('waktu').onclick = () => malam(!teras.gelap);
   function ketukTeras(e) {
     arahkan(e, teras.cam); let best = null; for (const A of teras.agen) { const h = kena(A.pet); if (h && (!best || h.distance < best[1])) best = [A, h.distance]; }
     { const o = ray.ray.origin, v = ray.ray.direction, k = (.3 - o.y) / v.y, x = o.x + v.x * k, z = o.z + v.z * k, K = teras.kolam, D = Math.hypot(x - K[0], z - K[1]); if (D < K[2] && (!best || best[1] > k)) { tabur(x, z); rm?.kirimAksi({ t: 'pakan', x, z }); kenaTadi = true; return ujar('Pakan ditabur, koinya merapat', 2200); } }
     kenaTadi = !!best; if (best) { const A = best[0]; pilih = A; pulang = null; bar(); sapaHewan(A); if (A.w?.id) rm?.kirimAksi({ t: 'sapa', k: A.w.id }); if (!ac) dengkur(.001); bunyi(A.pet.S.mataCelah); return ujar(A.nama + (A.pet.S.mataCelah ? ' mengedip pelan' : ' mengibaskan ekor'), 2000); }
-    const h = ray.intersectObjects([teras.tanah, teras.lantai], false)[0]; if (h && Math.hypot(h.point.x - teras.bola.x, h.point.z - teras.bola.z) < .7) { const x = -Math.sin(teras.az) + Math.random() - .5, z = -Math.cos(teras.az) + Math.random() - .5; if (teras.pasif) rm?.kirimAksi({ t: 'bola', x, z }); else teras.tendang(x, z, 7); return; } if (h && !teras.nabrak(h.point.x, h.point.z)) { if (teras.pasif) rm?.kirimAksi({ t: 'laser', x: h.point.x, z: h.point.z }); else nyalaLaser(h.point.x, h.point.z); $('ujar').hidden = true; }
+    const h = { point: ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3()) || new THREE.Vector3(999, 0, 999) }; if (h && Math.hypot(h.point.x - teras.bola.x, h.point.z - teras.bola.z) < .7) { const x = -Math.sin(teras.az) + Math.random() - .5, z = -Math.cos(teras.az) + Math.random() - .5; if (teras.pasif) rm?.kirimAksi({ t: 'bola', x, z }); else teras.tendang(x, z, 7); return; } if (h && !teras.nabrak(h.point.x, h.point.z)) { if (teras.pasif) rm?.kirimAksi({ t: 'laser', x: h.point.x, z: h.point.z }); else nyalaLaser(h.point.x, h.point.z); $('ujar').hidden = true; }
   }
   const rute = () => { const q = /^#room-([a-z0-9]{4,12})$/.exec(location.hash); if (q) return masukRoom(q[1]); if (location.hash === '#teras') { if (rm) tinggalkan(); return masukTeras(); } keluarTeras(); };
   $('keTeras').onclick = () => { location.hash = rm ? 'room-' + rm.id : 'teras'; rute(); }; $('keMeja').onclick = () => { location.hash = 'meja'; rute(); }; addEventListener('hashchange', rute);
@@ -337,6 +337,8 @@
   function frame(now) {
     const dt = Math.min(.05, (now - akhir) / 1000); akhir = now; T0 += dt; langkahi(dt); requestAnimationFrame(frame);
   }
+  let kali = 0, musimKini = ''; $('musim').innerHTML = ['dingin', 'semi', 'gugur', 'panas'].map(m => `<button class="b k" id="m-${m}" data-musim="${m}">${MUSIM[m].nama}</button>`).join('');
+  $('musim').onclick = e => { const m = e.target.closest('[data-musim]')?.dataset.musim; if (!m || !teras) return; teras.ikut = null; teras.terbang = m === 'semi' ? [0, 3] : MUSIM[m].c; bar(); };
   function langkahi(dt) {
     if (mode === 'meja') {
       geser = Math.max(0, geser - dt); if (spin && !melukis() && !tarik && !geser && pet.suka <= 0) az += dt * .42; sabar = Math.max(0, sabar - dt * .35); if (pet.suka <= 0) dengkur(0);
@@ -344,13 +346,13 @@
       const a = Math.atan2(Math.sin(az), Math.cos(az)); if (tunjuk && Math.abs(a) < 1.5) pet.look = [clamp(a * .55 + tunjuk[0] * .7 * Math.cos(a), -.95, .95), clamp(-tunjuk[1] * .35 - el * .3, -.45, .35)]; else pet.look = Math.abs(a) < 1.2 ? [a * .5, -el * .25] : [0, 0];
       if (['roti', 'ngulet', 'kibas', 'lari'].includes(pet.act)) pet.look = [0, 0]; if (melukis()) { pet.look = pet.lk = [0, 0]; pet.pose(0); } else pet.pose(dt); if (pet.bajuMesh) pet.bajuMesh.visible = !melukis(); if (pet.leher) pet.leher.visible = !melukis(); lampuH.intensity = melukis() ? .86 : .6; sun.intensity = melukis() ? .24 : .56; atur(W / H); cam.updateProjectionMatrix();
       for (let i = hati.length - 1; i >= 0; i--) { const s = hati[i], u = s.userData.umur += dt; s.visible = u > 0; s.position.y += dt * .5; s.material.opacity = clamp(3 - u * 2.4, 0, 1); if (u > 1.25) { meja.remove(s); s.material.dispose(); hati.splice(i, 1); } }
-      R.render(meja, cam);
+      R.shadowMap.autoUpdate = true; R.render(meja, cam);
     } else {
-      pet.look = [0, 0]; rm?.frame(dt, teras); teras.frame(dt, T0); teras.kamera(W, H); R.render(teras.scene, teras.cam); const L = pilih || akuTeras || (rm && teras.agen.find(a => a.w?.id === rm.utamaId)); $('label').hidden = !L; if (L) { if ($('label').textContent !== L.nama) $('label').textContent = L.nama; v3.set(L.x, 1.35 + L.naik, L.z).project(teras.cam); const r = $('stage'); $('label').style.transform = `translate(${(v3.x + 1) / 2 * r.clientWidth}px,${(1 - v3.y) / 2 * r.clientHeight}px) translate(-50%,-100%)`; }
+      pet.look = [0, 0]; rm?.frame(dt, teras); teras.frame(dt, T0); teras.kamera(W, H); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = ++kali % 2 === 1; R.render(teras.scene, teras.cam); { const m = zona(teras.fokus.x, teras.fokus.z); if (m !== musimKini) { musimKini = m; for (const b of $('musim').children) b.setAttribute('aria-pressed', b.dataset.musim === m); } } const L = pilih || akuTeras || (rm && teras.agen.find(a => a.w?.id === rm.utamaId)); $('label').hidden = !L; if (L) { if ($('label').textContent !== L.nama) $('label').textContent = L.nama; v3.set(L.x, 1.35 + L.naik, L.z).project(teras.cam); const r = $('stage'); $('label').style.transform = `translate(${(v3.x + 1) / 2 * r.clientWidth}px,${(1 - v3.y) / 2 * r.clientHeight}px) translate(-50%,-100%)`; }
     }
   }
   $('logo').innerHTML = ['K.....K...................', 'KK...KK.....AAAAAAAA......', 'KPK.KPK...AAAAAAAAAAAA....', 'KKKKKKK..BBAAAAAAAAAABB...', 'KKKKKKKK.BBAAAAAAAAAABB...', 'KGXKGXKK.BBAXXAAAAXXABB...', 'KGXKGXKK.BBAXXAAAAXXABB...', 'KKKPKKKK.BBAAAAXXAAAABB...', 'KKWWWKK...BAAWWXXWWAAB....', '.KKKKK.....AWWWWWWWWA.....', '............AWWWWWWA......'].map((r, y) => [...r].map((c, x) => c === '.' ? '' : `<rect x="${x + 1}" y="${y + 4}" width="1.02" height="1.02" fill="${{ K: '#f0a04b', P: '#e58a86', G: '#c9e04a', X: '#1f2a2c', A: '#fff8e8', B: '#c4402f', W: '#f4d9a8' }[c]}"/>`).join('')).join('');
   for (const s of Spesies.urutan) muatFoto(s);
-  window.KE = { rm: () => rm, Lan, data, st, cam: () => cam, az: () => az, langkahi, pet: () => pet, teras: () => teras, set: o => { if ('az' in o) az = o.az; if ('spin' in o) spin = o.spin; }, pakaiBerkas };
+  window.KE = { info: () => R.info.render, rm: () => rm, Lan, data, st, cam: () => cam, az: () => az, langkahi, pet: () => pet, teras: () => teras, set: o => { if ('az' in o) az = o.az; if ('spin' in o) spin = o.spin; }, pakaiBerkas };
   gambar(); sapa(); ukur(); rute(); requestAnimationFrame(frame);
 }

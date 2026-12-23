@@ -24,7 +24,7 @@ header{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:#fff8e8;f
 #stage{position:relative;overflow:hidden;background:linear-gradient(#8fd3dd,#d9f0dc 70%);touch-action:none}#stage.malam{background:linear-gradient(#101c44,#3a4b86 75%)}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
 .ov{position:absolute;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}.ov>*{pointer-events:auto}.ov .b{background:#fff8e8;color:var(--gelap)}.ov .b[aria-pressed=true],.ov .b.u{background:var(--emas)}
-#atas{top:12px;left:12px;right:12px}#atas i{flex:1}#dasar{position:absolute;bottom:12px;left:12px;right:12px;display:grid;justify-items:center;gap:8px;pointer-events:none}#bar{position:static;justify-content:center;align-items:center}#bar .n{background:var(--gelap);color:#fff8e8;min-height:44px;padding:0 14px;display:grid;place-items:center;font-weight:600}#bawah{position:static;justify-content:center;max-width:100%}
+#atas{top:12px;left:12px;right:12px}#atas i{flex:1}#dasar{position:absolute;bottom:12px;left:12px;right:12px;display:grid;justify-items:center;gap:8px;pointer-events:none}#musim{position:static;justify-content:center;gap:4px}#musim .b{min-height:44px;padding:6px 12px}#bar{position:static;justify-content:center;align-items:center}#bar .n{background:var(--gelap);color:#fff8e8;min-height:44px;padding:0 14px;display:grid;place-items:center;font-weight:600}#bawah{position:static;justify-content:center;max-width:100%}
 #ujar{background:var(--bata);color:#fff;padding:7px 14px;font-weight:600;font-size:15px;pointer-events:none;text-align:center;max-width:90%}
 #nama{width:140px;border:0;background:#fff8e8;color:var(--gelap);padding:0 12px;height:44px;font-weight:600}
 #label{position:absolute;left:0;top:0;background:var(--gelap);color:#fff8e8;font-size:13px;font-weight:600;padding:1px 8px;pointer-events:none;white-space:nowrap}
@@ -40,7 +40,7 @@ header{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:#fff8e8;f
 <button class="b k" id="tutup" hidden>Tampilkan UI</button>
 <div id="kuasLing" hidden></div>
 <div id="dlg" class="k" role="dialog" aria-label="Room" hidden><button class="b k" id="tutupDlg">Tutup</button><div id="dlgIsi"></div></div>
-<div id="dasar"><div id="ujar" class="k" role="status"></div><div class="ov m" id="bawah"></div><div class="ov w" id="bar"></div></div></main>
+<div id="dasar"><div id="ujar" class="k" role="status"></div><div class="ov m" id="bawah"></div><div class="ov w" id="bar"></div><div class="ov w" id="musim" role="group" aria-label="Pergi ke musim"></div></div></main>
 <style>
 #panel{background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
 #tabs{display:flex;flex-wrap:wrap;gap:4px;padding:12px 12px 10px;background:light-dark(#f4b52f33,#00000030)}#tabs .b{min-height:42px;padding:6px;flex:1 0 17%;font-size:15px}
@@ -66,6 +66,7 @@ textarea{width:100%;height:84px;border:0;background:var(--ubin);padding:10px;fon
 <script src="engine.js"></script>
 <script src="spesies-anjing.js"></script>
 <script src="spesies-kucing.js"></script>
+<script src="musim.js"></script>
 <script src="teras.js"></script>
 <script src="room.js"></script>
 <script src="app.js"></script>

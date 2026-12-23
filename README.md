@@ -5,7 +5,7 @@ Pembuat hewan 3D bergaya piksel untuk anjing dan kucing, langsung di browser. Ta
 - Pilih ras, lalu ubah badan, kaki, kepala, telinga, ekor, bulu, dan baju
 - Pakai foto wajah hewanmu dengan tiga pin: dua mata dan hidung
 - Lukis corak langsung di badannya
-- Lepas ke teras: kolam koi, jalur lompat, bola, laser, menara kucing, dan genteng
+- Lepas ke dunia empat musim yang tersambung: semi (rumah, kolam koi, kupu-kupu), panas (pantai dan laguna), gugur (tumpukan daun), dan dingin (danau es, iglo, api unggun)
 
 ## Menjalankan
 
@@ -23,6 +23,7 @@ Buka `http://localhost:8000`.
 | `spesies-anjing.js` | Modul inti: ras, ukuran, dan gerak anjing |
 | `spesies-kucing.js` | Add-on kucing. Hapus tag `<script>`-nya dan situs jadi pembuat anjing saja |
 | `teras.js` | Dunia teras dan perilaku hewan |
+| `musim.js` | Daratan, laut, hiasan, cuaca, dan sifat tiap musim |
 | `room.js` | Room bersama. Hanya aktif di dalam Claude, karena memakai penyimpanan artifact |
 | `app.js` | Editor, foto, suara, dan sentuhan |
 
