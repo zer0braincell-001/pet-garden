@@ -24,9 +24,12 @@ Buka `http://localhost:8000`.
 | `spesies-kucing.js` | Add-on kucing. Hapus tag `<script>`-nya dan situs jadi pembuat anjing saja |
 | `teras.js` | Dunia teras dan perilaku hewan |
 | `musim.js` | Daratan, laut, hiasan, cuaca, dan sifat tiap musim |
-| `room.js` | Room bersama. Hanya aktif di dalam Claude, karena memakai penyimpanan artifact |
+| `room.js` | Room bersama: penghuni, tuan rumah simulasi, dan sinkronisasi gerak |
+| `awan.js` | Sambungan room ke Firebase Realtime Database untuk situs ini |
 | `app.js` | Editor, foto, suara, dan sentuhan |
 
 Foto diproses di browser dan disimpan di perangkat pengguna.
 
 Memakai [three.js](https://threejs.org) r147. Terinspirasi dari [dog3d](https://dog3d.pages.dev/), kodenya ditulis dari nol.
+
+Hewan yang dibawa ke room, termasuk fotonya, disimpan di Firebase dan bisa dilihat siapa pun yang punya link room itu.
