@@ -10,7 +10,7 @@ const Awan = {
     if (!firebase.apps.length) firebase.initializeApp(this.setelan); await firebase.auth().authStateReady?.(); this.uid = (firebase.auth().currentUser || (await firebase.auth().signInAnonymously()).user).uid; this.r = firebase.database();
   },
   galat: e => ({ code: /permission/i.test(e?.code || e?.message || '') ? 'invalid_argument' : 'unavailable', message: String(e?.message || e) }),
-  putus() { this.r?.goOffline(); }, sambung() { this.r?.goOnline(); },
+  tahan: 0, putus() { if (!this.tahan) this.r?.goOffline(); }, sambung() { this.r?.goOnline(); },
   /* daftar room hanya diingat di perangkat ini; server tidak membolehkan siapa pun melihat daftar room */
   riwayat(ubah) { let L = []; try { L = JSON.parse(localStorage.getItem('pet-garden-room')) || []; } catch { } if (!Array.isArray(L)) L = []; if (ubah) { L = ubah(L).slice(0, 20); try { localStorage.setItem('pet-garden-room', JSON.stringify(L)); } catch { } } return L; },
   ingat(id, nama) { this.riwayat(L => [{ id, nama, t: Date.now() }, ...L.filter(x => x.id !== id)]); }, lupa(id) { this.riwayat(L => L.filter(x => x.id !== id)); }
@@ -21,7 +21,7 @@ Awan.db = {
     const b = p.split('/'), id = b[b.length - 1], hewan = b.length === 4, ref = () => Awan.r.ref(hewan ? p : p + '/info'), coba = f => f().catch(e => { throw Awan.galat(e); });
     return {
       set: v => coba(() => { if (!hewan) return ref().set({ nama: v.nama, oleh: v.oleh, t: v.t }); const { oleh, ...isi } = v; return ref().set({ oleh, j: JSON.stringify(isi) }); }),
-      delete: () => coba(async () => { if (!hewan) { await Awan.r.ref(p + '/langsung').remove(); Awan.lupa(id); } return ref().remove(); }),
+      delete: () => coba(async () => { await ref().remove(); if (!hewan) { Awan.lupa(id); await new Promise(r => setTimeout(r, 800)); await Awan.r.ref(p + '/langsung').remove(); } }),
       onSnapshot(f, g) { const q = ref(), h = s => f({ id, exists: s.exists(), data: () => s.val(), metadata: { fromCache: false } }); q.on('value', h, e => g?.(Awan.galat(e))); return () => q.off('value', h); }
     };
   },
