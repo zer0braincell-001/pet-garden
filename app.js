@@ -53,14 +53,14 @@
   /* ---------- gambar kecil: hewan yang sama dirender di konteks kedua ---------- */
   const T = new THREE.WebGLRenderer({ alpha: true, preserveDrawingBuffer: true }); T.setSize(92, 92, false); const ts = new THREE.Scene(), tcam = new THREE.PerspectiveCamera(26, 1, .1, 40); { const s = new THREE.DirectionalLight(0xfff1dd, .42); s.position.set(3, 6, 4); ts.add(new THREE.HemisphereLight(0xffffff, 0x9a8a80, .7), s); }
   const cache = new Map(), antre = []; let jalanAntre = false;
-  function thumb(c, fokus) {
-    const h = new Hewan(Object.assign({ kasar: 1.25 }, c)); for (let i = 0; i < 40; i++) { h.t = 1; h.pose(.03); } ts.add(h.root); const d = h.d, tg = d.Y || h.Y0 + d.bh * .34 + d.hy;
+  function thumb(c, fokus, foto) {
+    const h = new Hewan(Object.assign({ kasar: 1.25 }, c)); for (let i = 0; i < 40; i++) { h.t = 1; h.pose(.03); } ts.add(h.root); if (foto?.tex) h.foto(foto); const d = h.d, tg = d.Y || h.Y0 + d.bh * .34 + d.hy;
     if (fokus === 'telinga') { tcam.position.set(1.6, tg + .7, d.bl * .47 + 3); tcam.lookAt(0, tg + .16, d.bl * .47 + .1); } else if (fokus === 'ekor') { tcam.position.set(3.4, 1.9, -2.6); tcam.lookAt(0, h.Y0 + .35, -d.bl * .47); }
     else { const u = Math.max(d.bl * .62 + d.hs * .5, (tg + (d.tk || .75) * d.hs) * .62), D = u * 3.6 + 1; tcam.position.set(D * .56, tg * .55 + D * .24, D * .8); tcam.lookAt(0, tg * .56 + .08, .12); }
     T.render(ts, tcam); const url = T.domElement.toDataURL(); ts.remove(h.root); h.bebasVol(); h.root.traverse(o => { o.geometry?.dispose(); if (o.material) o.material.dispose(); }); return url;
   }
-  function minta(img, c, fokus) { const k = JSON.stringify([c, fokus]); if (cache.has(k)) { img.src = cache.get(k); return; } antre.push([img, c, fokus, k]); if (!jalanAntre) { jalanAntre = true; setTimeout(proses, 30); } }
-  function proses() { const q = antre.shift(); if (!q) { jalanAntre = false; return; } if (q[0].isConnected) { const u = thumb(q[1], q[2]); if (cache.size > 160) cache.clear(); cache.set(q[3], u); q[0].src = u; } setTimeout(proses, q[0].isConnected ? 16 : 0); }
+  function minta(img, c, fokus, foto) { const k = JSON.stringify([c, fokus, foto?.tex ? [foto.src.length, foto.src.slice(-40), foto.pin, foto.bulu, foto.toon] : 0]); if (cache.has(k)) { img.src = cache.get(k); return; } antre.push([img, c, fokus, k, foto]); if (!jalanAntre) { jalanAntre = true; setTimeout(proses, 30); } }
+  function proses() { const q = antre.shift(); if (!q) { jalanAntre = false; return; } if (q[0].isConnected) { const u = thumb(q[1], q[2], q[4]); if (cache.size > 160) cache.clear(); cache.set(q[3], u); q[0].src = u; } setTimeout(proses, q[0].isConnected ? 16 : 0); }
 
   /* ---------- panel ---------- */
   const kartu = (id, nama, aktif, d) => `<button class="b k" id="${d}-${id}" data-${d}="${id}" aria-pressed="${aktif}"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><span>${nama}</span></button>`;
@@ -306,7 +306,29 @@
   function tabur(x, z) { const K = teras.kolam, D = Math.hypot(x - K[0], z - K[1]), q = Math.min(1, (K[2] - .8) / (D || 1)); teras.pakan = { x: K[0] + (x - K[0]) * q, z: K[1] + (z - K[1]) * q, sisa: 6 }; teras.riakDi(teras.pakan.x, teras.pakan.z); }
   function sapaHewan(A) { A.pet.suka = 2; if (!teras.pasif && !teras.sibuk(A)) { A.mau = 'duduk'; A.sisa = 2.5; } teras.emosi(A, 'hati', '#ff5a7a', 4, true); }
   function nyalaLaser(x, z) { teras.laser = { x, z, sisa: 7 }; for (const A of teras.agen) if (A.cd > 3.9) A.cd = 3; }
-  function keluarTeras() { if (mode !== 'teras') return; pilih = null; mode = 'meja'; rm?.tampil(false); if (!$('dlg').hidden) bukaDialog(false); document.body.classList.remove('teras'); $('stage').classList.remove('malam'); teras.buangMilik(); pet.root.position.set(0, 0, 0); pet.root.rotation.y = 0; pet.root.visible = true; pet.root.rotation.z = 0; pet.U.uSalju.value = 0; pet.lod(0); pet.act = 'diam'; meja.add(pet.root); $('label').hidden = true; gambar(); sapa(); ukur(); }
+  /* ---------- daftar hewan: ketuk satu, kamera langsung mengikutinya ---------- */
+  const KEGIATAN = { diam: 'Santai', jalan: 'Jalan-jalan', lari: 'Lari', duduk: 'Duduk', roti: 'Jadi roti', ngulet: 'Ngulet', uleni: 'Nguleni', kibas: 'Mengibas badan', main: 'Ajak main', tidur: 'Tidur', incar: 'Mengincar sesuatu', mendesis: 'Kesal', tegak: 'Mengintip', cuci: 'Cuci muka', binky: 'Binky', makan: 'Ngunyah' };
+  let sidikDaftar = '', detakDaftar = 0;
+  const milikku = A => A.milik || rm && A.w?.oleh === Lan.aku, dataA = A => A.w || { cfg: cfg(), foto: st.foto[st.sp] };
+  const urutDaftar = () => [...teras.agen].sort((a, b) => !!milikku(b) - !!milikku(a) || a.nama.localeCompare(b.nama));
+  function bukaDaftar(v) { $('daftar').hidden = !v; $('hewan').setAttribute('aria-pressed', v); sidikDaftar = ''; if (v) isiDaftar(); }
+  function isiDaftar() {
+    $('hewan').textContent = `Hewan ${teras.agen.length}`; if ($('daftar').hidden) return; const U = urutDaftar(), D = $('daftarIsi');
+    { const P = $('daftar'), o = P.offsetParent?.getBoundingClientRect(), t = [...$('atas').querySelectorAll('button')].filter(b => b.offsetParent).map(b => b.getBoundingClientRect().bottom); if (o && t.length) { const y = Math.max(...t) - o.top + 8, q = $('bar').getBoundingClientRect().top - o.top; P.style.top = y + 'px'; P.style.maxHeight = Math.max(170, q - y - 12) + 'px'; } }
+    const s = JSON.stringify(U.map(A => { const w = dataA(A); return [A.nama, w.id, w.oleh, w.punya, w.cfg, !!w.foto?.tex, w.foto?.pin]; }));
+    if (s !== sidikDaftar) {
+      sidikDaftar = s; const f = document.activeElement?.closest?.('#daftarIsi button')?.dataset.i, y = D.scrollTop; D.innerHTML = U.map((_, i) => `<button class="k" data-i="${i}"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><span><b></b><small></small><small></small></span></button>`).join('');
+      U.forEach((A, i) => { const b = D.children[i], w = dataA(A), t = b.querySelectorAll('small'); b.agen = A; b.querySelector('b').textContent = A.nama; minta(b.querySelector('img'), w.cfg, undefined, w.foto); if (A.milik) t[0].textContent = 'Hewanmu'; else if (rm) Lan.namaDari(w.oleh, w.punya).then(n => { t[0].textContent = n === 'kamu' ? 'Hewanmu' : 'Punya ' + n; }); else t[0].textContent = A.pet.S.nama; }); D.scrollTop = y; if (f != null) D.children[f]?.focus({ preventScroll: true });
+    }
+    for (const b of D.children) { const A = b.agen, x = A.naik < -.6 && A.pet.S.id === 'kelinci' ? 'Di dalam liang' : A.naik < -.2 ? 'Berenang' : KEGIATAN[A.mau] || 'Santai', t = `${x}, ${MUSIM[zona(A.x, A.z)].nama}`, k = b.lastChild.lastChild; if (k.textContent !== t) k.textContent = t; b.setAttribute('aria-pressed', teras.ikut === A); }
+  }
+  $('hewan').onclick = () => bukaDaftar($('daftar').hidden);
+  $('daftar').addEventListener('click', e => {
+    if (e.target.closest('#tutupDaftar')) { bukaDaftar(false); return $('hewan').focus({ preventScroll: true }); } const A = e.target.closest('[data-i]')?.agen; if (!A || !teras.agen.includes(A)) return;
+    if (teras.ikut === A) { teras.ikut = null; pilih = null; } else { teras.terbang = null; teras.ikut = pilih = A; pulang = null; teras.jarak = Math.min(teras.jarak, .62); $('ujar').hidden = true; if ($('stage').clientWidth < 620) bukaDaftar(false); }
+    bar(); isiDaftar();
+  });
+  function keluarTeras() { if (mode !== 'teras') return; bukaDaftar(false); pilih = null; mode = 'meja'; rm?.tampil(false); if (!$('dlg').hidden) bukaDialog(false); document.body.classList.remove('teras'); $('stage').classList.remove('malam'); teras.buangMilik(); pet.root.position.set(0, 0, 0); pet.root.rotation.y = 0; pet.root.visible = true; pet.root.rotation.z = 0; pet.U.uSalju.value = 0; pet.lod(0); pet.act = 'diam'; meja.add(pet.root); $('label').hidden = true; gambar(); sapa(); ukur(); }
   function malam(m) { teras.malam(m); $('stage').classList.toggle('malam', m); $('waktu').textContent = m ? 'Siang' : 'Malam'; }
   $('waktu').onclick = () => malam(!teras.gelap);
   function ketukTeras(e) {
@@ -329,7 +351,7 @@
   G.addEventListener('pointermove', () => { if (!polos) return; document.body.classList.remove('diam'); clearTimeout(diamT); diamT = setTimeout(() => document.body.classList.add('diam'), 1800); });
   G.addEventListener('pointerup', e => { if (polos && !kenaTadi) intip(); });
   addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'Escape') return $('dlg').hidden ? aturPolos(false) : bukaDialog(false); if (e.key === 'h' || e.key === 'H') return aturPolos(!polos);
+    if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'Escape') return !$('dlg').hidden ? bukaDialog(false) : polos || $('daftar').hidden ? aturPolos(false) : bukaDaftar(false); if (e.key === 'h' || e.key === 'H') return aturPolos(!polos);
     if (mode === 'teras' && e.key.startsWith('Arrow') && e.target.tagName !== 'BUTTON') { e.preventDefault(); const q = 60; return teras.geser(e.key === 'ArrowLeft' ? q : e.key === 'ArrowRight' ? -q : 0, e.key === 'ArrowUp' ? q : e.key === 'ArrowDown' ? -q : 0, G.clientHeight); }
     const a = Object.keys(SEM[st.sp].aksi)[+e.key - 1]; if (a && mode === 'meja') $('aksi-' + a)?.click();
   });
@@ -351,6 +373,7 @@
       for (let i = hati.length - 1; i >= 0; i--) { const s = hati[i], u = s.userData.umur += dt; s.visible = u > 0; s.position.y += dt * .5; s.material.opacity = clamp(3 - u * 2.4, 0, 1); if (u > 1.25) { meja.remove(s); s.material.dispose(); hati.splice(i, 1); } }
       R.shadowMap.autoUpdate = true; R.render(meja, cam);
     } else {
+      if ((detakDaftar -= dt) <= 0) { detakDaftar = .5; isiDaftar(); }
       pet.look = [0, 0]; rm?.frame(dt, teras); teras.frame(dt, T0); teras.kamera(W, H); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = ++kali % 2 === 1; R.render(teras.scene, teras.cam); { const m = zona(teras.fokus.x, teras.fokus.z); if (m !== musimKini) { musimKini = m; for (const b of $('musim').children) b.setAttribute('aria-pressed', b.dataset.musim === m); } } const L = pilih || akuTeras || (rm && teras.agen.find(a => a.w?.id === rm.utamaId)); $('label').hidden = !L; if (L) { if ($('label').textContent !== L.nama) $('label').textContent = L.nama; v3.set(L.x, 1.35 + L.naik, L.z).project(teras.cam); const r = $('stage'); $('label').style.transform = `translate(${(v3.x + 1) / 2 * r.clientWidth}px,${(1 - v3.y) / 2 * r.clientHeight}px) translate(-50%,-100%)`; }
     }
   }
