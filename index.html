@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pet Garden</title>
+<link rel="icon" type="image/png" sizes="32x32" href="ikon-32.png?v=20261224c">
+<link rel="icon" type="image/png" sizes="64x64" href="ikon-64.png?v=20261224c">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon-192.png?v=20261224c">
+<link rel="apple-touch-icon" href="ikon-192.png?v=20261224c">
+<meta name="theme-color" content="#0f6468">
 <meta name="claude:search" content="Pembuat hewan 3D bergaya piksel untuk anjing, kucing, dan kelinci. Pilih ras, ubah bentuk badan, telinga, ekor, warna bulu dan baju, atau tempel wajah dari foto, lalu elus dan lepas ke teras tempat hewan lain bermain. Low-poly pet maker, 3D cat maker, dog maker, rabbit maker, virtual pet toy.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#0f646a,#072f33);--panel:light-dark(#fff8e8,#0c4348);--ink:light-dark(#1f2a2c,#fbf1da);--redup:light-dark(#5d6462,#b9cdc6);--ubin:light-dark(#f2e3c0,#125a60);--emas:#f4b52f;--bata:#c4402f;--gelap:#1f2a2c}
@@ -19,7 +24,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{
 </head><body>
 <style>
 #app{height:100%;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1.12fr) minmax(320px,1fr);gap:12px;padding:12px 16px 16px;max-width:1500px;margin:auto}
-header{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:#fff8e8;flex-wrap:wrap}header h1{font-size:32px;margin-right:auto}header svg{width:52px;height:40px;flex:none}
+header{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:#fff8e8;flex-wrap:wrap}header h1{font-size:32px;margin-right:auto}header svg{width:80px;height:30px;flex:none}
 .sw{display:flex;gap:4px}.sw .b{background:#ffffff22;color:#fff8e8}.sw .b[aria-pressed=true]{background:var(--emas);color:var(--gelap)}.sw small{font-weight:600;font-size:13px;opacity:.75;margin-left:5px}
 #stage{position:relative;overflow:hidden;background:linear-gradient(#8fd3dd,#d9f0dc 70%);touch-action:none}#stage.malam{background:linear-gradient(#101c44,#3a4b86 75%)}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
@@ -34,7 +39,7 @@ header{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:#fff8e8;f
 #tutup{position:absolute;right:16px;top:16px;background:#fff8e8;color:var(--gelap)}
 </style>
 <div id="app">
-<header><svg viewBox="0 3 25 13" shape-rendering="crispEdges" aria-hidden="true" id="logo"></svg><h1>Pet Garden</h1><div class="sw m" id="sp" role="group" aria-label="Spesies"></div></header>
+<header><svg viewBox="0 3 35 13" shape-rendering="crispEdges" aria-hidden="true" id="logo"></svg><h1>Pet Garden</h1><div class="sw m" id="sp" role="group" aria-label="Spesies"></div></header>
 <main id="stage" class="k" aria-label="Panggung 3D"><canvas id="gl"></canvas><div id="label" class="k w" hidden></div>
 <div class="ov" id="atas"><button class="b k u m" id="keTeras">Ke teras</button><button class="b k u w" id="keMeja">Kembali</button><input id="nama" class="k m" maxlength="16" aria-label="Nama hewan" placeholder="Namanya"><i></i><button class="b k w" id="hewan" aria-pressed="false" aria-controls="daftar">Hewan</button><button class="b k w" id="room">Room</button><button class="b k" id="suara" aria-pressed="true">Suara</button><button class="b k m" id="putar" aria-pressed="true">Putar</button><button class="b k w" id="waktu">Malam</button><button class="b k" id="polos" aria-label="Lihat tanpa UI" title="Lihat tanpa UI (H)"><svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M0 0h3v1H1v2H0zM6 0h3v3H8V1H6zM0 6h1v2h2v1H0zM8 6h1v3H6V8h2z"/></svg></button></div>
 <button class="b k" id="tutup" hidden>Tampilkan UI</button>
@@ -60,18 +65,18 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px
 #fbox{position:relative;touch-action:none;user-select:none;line-height:0;margin-bottom:12px}#fbox img{width:100%;display:block;-webkit-user-drag:none}#fbox svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#fbox .p{cursor:grab}
 textarea{width:100%;height:84px;border:0;background:var(--ubin);padding:10px;font-size:16px;resize:vertical;overflow-wrap:anywhere}
 @media(max-width:1000px){.ov .b{padding:6px 9px;font-size:14.5px}#atas{flex-wrap:nowrap}#nama{flex:1 1 60px;width:60px}#atas i{flex:0 1 auto}.teras #atas i{flex:1}}
-@media(max-width:699px){html,body{height:auto}#app{height:auto;display:block;padding:10px}header{margin-bottom:10px;gap:8px}header h1{font-size:22px;white-space:nowrap}header svg{width:40px;height:31px}.sw small{display:none}#stage{height:min(56svh,480px);position:sticky;top:0;z-index:2}.teras #stage{height:calc(100svh - 74px)}#panel{margin-top:10px;overflow:visible}#tabs{flex-wrap:nowrap;overflow-x:auto}#tabs .b{flex:none;min-height:44px;padding:6px 12px}#bawah{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#bawah .b{flex:none}.ov .b{padding:6px 9px;font-size:14px}.teras #atas{flex-wrap:wrap}#daftar{top:112px;max-height:calc(100% - 236px)}#room{max-width:170px}#nama{padding:0 8px}#ujar{font-size:14px}#bawah{justify-content:flex-start}#atas{gap:4px}}
+@media(max-width:699px){html,body{height:auto}#app{height:auto;display:block;padding:10px}header{margin-bottom:10px;gap:8px}header h1{font-size:22px;white-space:nowrap}header svg{width:59px;height:22px}.sw small{display:none}#stage{height:min(56svh,480px);position:sticky;top:0;z-index:2}.teras #stage{height:calc(100svh - 74px)}#panel{margin-top:10px;overflow:visible}#tabs{flex-wrap:nowrap;overflow-x:auto}#tabs .b{flex:none;min-height:44px;padding:6px 12px}#bawah{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#bawah .b{flex:none}.ov .b{padding:6px 9px;font-size:14px}.teras #atas{flex-wrap:wrap}#daftar{top:112px;max-height:calc(100% - 236px)}#room{max-width:170px}#nama{padding:0 8px}#ujar{font-size:14px}#bawah{justify-content:flex-start}#atas{gap:4px}}
 </style>
 <section id="panel" class="k" aria-label="Pengaturan"><div id="tabs" role="tablist"></div><div id="isi" role="tabpanel"></div><div id="kaki"><button class="b k" id="urung">Urungkan</button><button class="b k" id="acak">Acak</button><button class="b k" id="kode">Kode</button><button class="b k u" id="simpan">Simpan gambar</button></div></section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="engine.js?v=20261224b"></script>
-<script src="spesies-anjing.js?v=20261224b"></script>
-<script src="spesies-kucing.js?v=20261224b"></script>
-<script src="spesies-kelinci.js?v=20261224b"></script>
-<script src="musim.js?v=20261224b"></script>
-<script src="teras.js?v=20261224b"></script>
-<script src="awan.js?v=20261224b"></script>
-<script src="room.js?v=20261224b"></script>
-<script src="app.js?v=20261224b"></script>
+<script src="engine.js?v=20261224c"></script>
+<script src="spesies-anjing.js?v=20261224c"></script>
+<script src="spesies-kucing.js?v=20261224c"></script>
+<script src="spesies-kelinci.js?v=20261224c"></script>
+<script src="musim.js?v=20261224c"></script>
+<script src="teras.js?v=20261224c"></script>
+<script src="awan.js?v=20261224c"></script>
+<script src="room.js?v=20261224c"></script>
+<script src="app.js?v=20261224c"></script>
 </body></html>
