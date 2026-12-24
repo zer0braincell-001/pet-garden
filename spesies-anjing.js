@@ -2,7 +2,7 @@
 {
   const R = { bl: [1.05, 2.5], bw: [.44, .95], bh: [.44, .92], ch: [0, 1], fur: [0, 1], ll: [.2, 1.05], lt: [.075, .17], hs: [.62, 1.3], hl: [.85, 1.2], hw: [.8, 1.2], sn: [.02, .5], mz: [.75, 1.35], es: [.6, 1.6], tl: [.35, 1.35] };
   Spesies.daftar('anjing', {
-    nama: 'Anjing', sebut: 'anjingmu', hidung: '#1c1717', mataCelah: false, kumis: false, defaultRas: 'kampung',
+    nama: 'Anjing', sebut: 'anjingmu', hidung: '#1c1717', mataCelah: false, renang: true, girang: 'main', kata: { puas: 'Ekornya kencang sekali', sapa: ' mengibaskan ekor' }, kumis: false, defaultRas: 'kampung',
     telinga: { tegak: 'Tegak', flap: 'Lampai', none: 'Tanpa' }, ekor: { tegak: 'Tegak', gulung: 'Melingkar', turun: 'Turun', none: 'Buntung' },
     aksi: { diam: 'Diam', jalan: 'Jalan', lari: 'Lari', duduk: 'Duduk', main: 'Ajak main', kibas: 'Kibas' },
     ukur(v, c) {

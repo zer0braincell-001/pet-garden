@@ -4,7 +4,7 @@
 {
   const R = { bl: [1.0, 1.95], bw: [.38, .84], bh: [.38, .8], ch: [0, 1], fur: [0, 1], ll: [.2, .95], lt: [.065, .15], hs: [.66, 1.3], hl: [.85, 1.15], hw: [.82, 1.22], sn: [0, .2], mz: [.75, 1.35], es: [.6, 1.6], tl: [.5, 1.9] };
   Spesies.daftar('kucing', {
-    nama: 'Kucing', sebut: 'kucingmu', addon: true, hidung: '#d9807c', mataCelah: true, kumis: true, defaultRas: 'oren', batasSabar: 9,
+    nama: 'Kucing', sebut: 'kucingmu', addon: true, hidung: '#d9807c', mataCelah: true, girang: 'duduk', kata: { puas: 'Purrr…', gelisah: 'Masih mendengkur, tapi ekornya mulai gelisah', kesal: 'Kupingnya turun, ekornya mengibas. Kasih jeda dulu.', sapa: ' mengedip pelan' }, kumis: true, defaultRas: 'oren', batasSabar: 9,
     telinga: { tegak: 'Tegak', lipat: 'Lipat', keriting: 'Melenting', bulat: 'Bulat kecil' }, ekor: { panjang: 'Panjang', lebat: 'Lebat', kinking: 'Bengkok', none: 'Buntung' },
     aksi: { diam: 'Diam', jalan: 'Jalan', lari: 'Lari', duduk: 'Duduk', roti: 'Jadi roti', ngulet: 'Ngulet', uleni: 'Nguleni', kibas: 'Kibas' },
     ukur(v, c) {

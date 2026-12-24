@@ -1,7 +1,7 @@
 /* Empat musim: bentuk daratan, tanah dan laut, hiasan tiap area, cuaca, jejak, dan sifat khasnya. */
 const MUSIM = { semi: { nama: 'Semi', c: [0, 6], r: 13.7 }, panas: { nama: 'Panas', c: [0, 32.5], r: 15 }, gugur: { nama: 'Gugur', c: [25.6, 4.5], r: 14.2 }, dingin: { nama: 'Dingin', c: [-25.6, 4.5], r: 14.2 } };
 const URUT = Object.keys(MUSIM), GERBANG = { panas: [-1, 18.8], gugur: [12.8, 4.6], dingin: [-12.8, 4.6] };
-const ES = [-29.5, 9.4, 4.4], LAGUNA = [6.6, 37.6, 4.8], TIMBUNAN = [[20.6, 10.4, 1.25], [30.2, -1.6, 1.4], [32.2, 9.8, 1.15]], API = [-21.6, .2];
+const ES = [-29.5, 9.4, 4.4], LAGUNA = [6.6, 37.6, 4.8], TIMBUNAN = [[20.6, 10.4, 1.25], [30.2, -1.6, 1.4], [32.2, 9.8, 1.15]], API = [-21.6, .2], LIANG = [[-7.4, .9], [-19.2, 9.6], [22.4, -5.4], [8.6, 27.4]], WORTEL = [9.8, 1];
 const jarakMusim = (m, x, z) => Math.hypot(x - MUSIM[m].c[0], z - MUSIM[m].c[1]) - MUSIM[m].r;
 const daratan = (x, z) => { let d = 99; for (const m of URUT) d = smin(d, jarakMusim(m, x, z), 6); return d; };
 const zona = (x, z) => { let b = 'semi', d = 99; for (const m of URUT) { const q = jarakMusim(m, x, z); if (q < d) { d = q; b = m; } } return b; };
@@ -56,7 +56,10 @@ function bangunMusim(T, { add, box, cyl, blok, banyak, acak, L, lampu }) {
   const lt = new THREE.Mesh(new THREE.PlaneGeometry(420, 420).rotateX(-Math.PI / 2), bahanPulau(U, true)); lt.position.set(0, -.62, 15); lt.userData.hidup = true; S.add(lt);
   { const P = [], h = .8; for (let x = -44; x < 44; x += h) for (let z = -12; z < 52; z += h) { const q = [[x, z], [x + h, z], [x + h, z + h], [x, z + h]], v = q.map(a => daratan(...a)), t = []; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; if ((v[i] < 0) !== (v[j] < 0)) { const k = v[i] / (v[i] - v[j]); t.push([mix(q[i][0], q[j][0], k), mix(q[i][1], q[j][1], k)]); } } for (let i = 0; i + 1 < t.length; i += 2) { const [a, b] = [t[i], t[i + 1]]; P.push(a[0], 0, a[1], b[0], 0, b[1], a[0], -1, a[1], b[0], 0, b[1], b[0], -1, b[1], a[0], -1, a[1]); } } const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); w.computeVertexNormals(); const o = new THREE.Mesh(w, new THREE.MeshLambertMaterial({ color: '#b98f5c', side: THREE.DoubleSide })); o.userData.hidup = true; S.add(o); }
   const sebar = (m, n, f, jauh = 1.6) => { const { c, r } = MUSIM[m]; for (let i = 0; i < n; i++) { const a = i * 2.4 + 1, q = Math.sqrt((i + .5) / n) * (r - jauh), x = c[0] + Math.cos(a) * q, z = c[1] + Math.sin(a) * q; if (zona(x, z) === m && !T.nabrak(x, z) && !T.bebas.some(b => Math.hypot(x - b[0], z - b[1]) < b[2])) f(x, z, i); } };
-  T.bebas = [[...ES.slice(0, 2), 5], [...LAGUNA.slice(0, 2), 5.6], ...TIMBUNAN.map(t => [t[0], t[1], t[2] + .5]), [...API, 3], ...Object.values(GERBANG).map(q => [...q, 2.6])];
+  T.bebas = [[...ES.slice(0, 2), 5], [...LAGUNA.slice(0, 2), 5.6], ...TIMBUNAN.map(t => [t[0], t[1], t[2] + .5]), [...API, 3], ...LIANG.map(l => [...l, 1.6]), [...WORTEL, 2.6], ...Object.values(GERBANG).map(q => [...q, 2.6])];
+  /* kebun wortel dan liang kelinci */
+  T.kebunWortel = WORTEL; T.liang = LIANG; { const [x, z] = WORTEL; for (let r = 0; r < 3; r++) { const o = box(2.7, .1, .42, '#7a5236', x, 0, z - .62 + r * .62); o.castShadow = false; for (let i = 0; i < 6; i++) { const a = x - 1.1 + i * .44, b = z - .62 + r * .62; cyl(.075, .05, .12, '#f0802c', a, .09, b, 8); for (let k = 0; k < 3; k++) { const d = add(new THREE.ConeGeometry(.045, .34, 4), L(k % 2 ? '#4cae5c' : '#2f8a4c'), a + (k - 1) * .05, .36, b); d.rotation.z = (1 - k) * .35; } } } blok(x - .75, z, .7); blok(x + .75, z, .7); }
+  for (const [x, z] of LIANG) { const m = zona(x, z), w = { semi: '#8a5f3c', panas: '#d9b87a', gugur: '#8f5f32', dingin: '#eaf2fc' }[m]; const o = add(new THREE.TorusGeometry(.62, .2, 8, 20), L(w), x, .02, z); o.rotation.x = 1.5708; o.scale.z = .8; const d = add(new THREE.CylinderGeometry(.56, .56, .03, 20), L('#2a1c18'), x, .02, z); d.castShadow = false; }
   /* papan penunjuk di tiap gerbang */
   for (const [m, w] of [['panas', '#f4b52f'], ['gugur', '#d9622b'], ['dingin', '#6fb3dd']]) { const [x, z] = GERBANG[m], [a, b] = m === 'panas' ? [x - 3.4, z] : [x, z - 3.4]; box(.14, 1.5, .14, '#7d5233', a, 0, b); box(1.3, .5, .1, w, a, 1.05, b + .1); box(1.1, .08, .02, '#fff8e8', a, 1.32, b + .16); box(.7, .08, .02, '#fff8e8', a, 1.16, b + .16); blok(a, b, .3); }
 
@@ -119,11 +122,11 @@ const MusimHidup = {
   },
   /* sifat musim pada tiap hewan; dipakai tuan rumah maupun tamu room */
   sifat(A, dt, t) {
-    const m = zona(A.x, A.z), p = A.pet, kc = p.S.mataCelah, dx = A.x - (A.lx ?? A.x), dz = A.z - (A.lz ?? A.z), v = Math.hypot(dx, dz) / Math.max(dt, .001); A.lx = A.x; A.lz = A.z; A.musim = m; const diTanah = A.naik < .1, basah = Math.hypot(A.x - LAGUNA[0], A.z - LAGUNA[1]) < LAGUNA[2] - .3;
+    const m = zona(A.x, A.z), p = A.pet, kc = p.S.id === 'kucing', dx = A.x - (A.lx ?? A.x), dz = A.z - (A.lz ?? A.z), v = Math.hypot(dx, dz) / Math.max(dt, .001); A.lx = A.x; A.lz = A.z; A.musim = m; const diTanah = A.naik < .1, basah = Math.hypot(A.x - LAGUNA[0], A.z - LAGUNA[1]) < LAGUNA[2] - .3;
     const hangat = Math.hypot(A.x - API[0], A.z - API[1]) < 3.4; A.salju = clamp((A.salju || 0) + (m === 'dingin' && !hangat ? dt / 22 : -dt / (hangat ? 4 : 7)), 0, 1); if (p.act === 'kibas' && A.salju > .3) { this.letus(A.x, .8, A.z, ['#ffffff', '#e8f2ff'], 14); A.salju = 0; } p.U.uSalju.value = A.salju;
     if ((m === 'dingin' || m === 'panas') && diTanah && !basah && v > .3 && !(Math.hypot(A.x - ES[0], A.z - ES[1]) < ES[2])) { A.jj = (A.jj || 0) + Math.hypot(dx, dz); if (A.jj > .3) { A.jj = 0; A.js = -(A.js || 1); const J = this.jejak, a = Math.atan2(dx, dz); Object.assign(J.p[J.i], { u: 0, x: A.x + Math.cos(a) * .13 * A.js, z: A.z - Math.sin(a) * .13 * A.js }); J.o.setColorAt(J.i, _c.set(m === 'dingin' ? '#9dbbd8' : '#c9a261')); J.o.instanceColor.needsUpdate = true; J.i = (J.i + 1) % J.p.length; } }
     const tb = TIMBUNAN.findIndex(q => Math.hypot(A.x - q[0], A.z - q[1]) < q[2] * .8); if (tb >= 0 && A.tb !== tb && v > .4) this.letus(A.x, .4, A.z, CUACA.gugur, 22, 1.2); A.tb = tb;
-    if (basah && !kc) { if (v > .3 && Math.random() < dt * 7) this.letus(A.x, .1, A.z, ['#ffffff', '#c9f1f5'], 2, .6); A.kuyup = 1; } else if (A.kuyup && p.act === 'kibas') { this.letus(A.x, .7, A.z, ['#ffffff', '#a9e4ee'], 18); A.kuyup = 0; }
+    if (basah && p.S.renang) { if (v > .3 && Math.random() < dt * 7) this.letus(A.x, .1, A.z, ['#ffffff', '#c9f1f5'], 2, .6); A.kuyup = 1; } else if (A.kuyup && p.act === 'kibas') { this.letus(A.x, .7, A.z, ['#ffffff', '#a9e4ee'], 18); A.kuyup = 0; }
     if (m === 'dingin' && Math.random() < dt * .3) this.letus(A.x + Math.sin(A.arah) * .6, .75, A.z + Math.cos(A.arah) * .6, ['#ffffff'], 1, .25);
     A.gigil = kc && m === 'dingin' && !hangat && p.d.fur < .4 && v < .2 ? Math.sin(t * 45) * .02 : 0;
   }

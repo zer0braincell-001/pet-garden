@@ -54,7 +54,7 @@ const setBind = (g, f) => {
 };
 
 /* ---------- Bulu: satu shader, dihitung di ruang badan sehingga pola tidak pernah punya sambungan ---------- */
-const POLA = { polos: 0, tabby: 1, calico: 2, tuxedo: 3, point: 4, totol: 5, shiba: 6, sadel: 7, bicolor: 8, topeng: 9 };
+const POLA = { polos: 0, tabby: 1, calico: 2, tuxedo: 3, point: 4, totol: 5, shiba: 6, sadel: 7, bicolor: 8, topeng: 9, dutch: 10 };
 const BAJU = { polos: 0, lonceng: 1, syal: 2, batik: 3, lebah: 4, hujan: 5, pesta: 6 };
 /* bagian yang bisa dicat sendiri; urutannya sama dengan uCat di shader */
 const BAGIAN = ['badan', 'kepala', 'telinga', 'kaki', 'tapak', 'ekor', 'perut', 'ujung'];
@@ -99,6 +99,7 @@ vec3 coat(vec3 b,vec3 n){
   } else if(uPat==6){ float w=lite; if(uPart==0)w=max(w,step(.45,n.z)*step(b.y,.1)); if(uPart==3)w=step(b.y,.2); if(uPart==5)w=step(.8,b.z); if(head)w=max(w,max(fr*step(length(vec2(ax-.3,b.y+.18)),.17),fr*(1.-smoothstep(.0,.05,length(vec2(ax-uEye.x*.8,(b.y-uEye.y-.14)*1.6))-.05)))); c=mix(uC1,uC3,step(.5,w));
   } else if(uPat==7){ float e=N*.25; if(uPart==0)c=mix(uC1,uC2,step(-.02,b.y+e-.12)); if(uPart==5)c=mix(uC2,uC3,step(.8,b.z)); if(uPart==2)c=uC2; if(uPart==3)c=b.y<.3?uC3:uC1; if(uPart==4)c=uC3; if(head){float m=ax*1.1+max(0.,b.y-uEye.y)*1.9; c=mix(uC3,uC2,step(.30,m)*step(-.12,b.y+ax*.3)); if(uC1!=uC3)c=mix(uC1,uC3,max(lite,fr*step(ax,.05)));} if(uPart==0&&lite>.5)c=uC3;
   } else if(uPat==9){ c=uC1; if(uPart==2)c=uC2; if(head)c=mix(c,uC2,smoothstep(.3,.6,fr*(1.-smoothstep(.16,.3,length(vec2(b.x*.9,b.y-uNose.x+.03)))))); }
+  else if(uPat==10){ c=uC1; float w=lite; if(uPart==0) w=step(.02+N*.06,b.z); if(uPart==3) w=b.z>0.?1.:step(b.y,.14); if(head) w=max(step(.5,lite),fr*step(ax,.035+max(0.,uEye.y+.12-b.y)*.42)); if(uPart==4) w=1.; c=mix(uC1,uC3,step(.5,w)); }
   float serat=.93+.14*vn(b*vec3(26.,13.,20.))+.05*(N-.5); c*=serat;
   if(uPart==2&&n.z>.45&&uFurM.z>=0.){ if(vB.z>.5) c=mix(c,vec3(.93,.62,.6),.75); }
   if(uPhotoOn>.5&&!(uPart==2&&vB.z>.5)) c=furTex(b,n);
@@ -114,9 +115,9 @@ vec3 coat(vec3 b,vec3 n){
     c=coretan(c,b,serat);
     if(n.z>.02){
       bool toon=uPhotoOn<.5||uToonEye>.5; vec2 e=vec2(ax-uEye.x,b.y-uEye.y); float slant=uEl>.5?e.x*uEye.w:0.; e.y-=slant; float r=uEye.z,open=max(1.-uBlink,.0);
-      bool muka=n.z>.45&&b.z<uSn-(uEl>.5?-.1:uEye.w); if(!muka){} else if(open<.25){ if(abs(e.x)<r&&abs(e.y+.35*r-(e.x*e.x)/r*.6)<.02) c*=.32; }
-      else if(toon){ float d=length(vec2(e.x,e.y/(open*.98))); if(d<r+.022) c=uC2*.18; if(d<r){ if(uEl>.5){ c=mix(uIris,uIris*1.25,step(e.y,0.)); if(length(vec2(e.x/mix(.2,.72,uPupil),e.y/(open*.95)))<r) c=vec3(.05,.05,.07);} else c=vec3(.07,.05,.05); vec2 hl=vec2(b.x-sign(b.x)*uEye.x+r*.35,b.y-uEye.y-r*.38); if(max(abs(hl.x),abs(hl.y))<r*.26) c=vec3(1.); } }
-      if(toon){ float ny=b.y-uNose.x,front=step(uSn-.22,b.z); bool nose=uEl>.5?(ny<.028&&ny>-.05&&ax<uNose.y*(1.+ny/.055)):(length(vec2(b.x/uNose.y,(ny-.01)/(uNose.y*.72)))<1.);
+      bool muka=n.z>(uEl<-.5?.12:.45)&&b.z<uSn-(uEl>.5?-.1:uEye.w); if(!muka){} else if(open<.25){ if(abs(e.x)<r&&abs(e.y+.35*r-(e.x*e.x)/r*.6)<.02) c*=.32; }
+      else if(toon){ float d=length(vec2(e.x,e.y/(open*.98))); if(d<r+.022) c=uC2*.18; if(d<r){ if(uEl>.5){ c=mix(uIris,uIris*1.25,step(e.y,0.)); if(length(vec2(e.x/mix(.2,.72,uPupil),e.y/(open*.95)))<r) c=vec3(.05,.05,.07);} else c=uEl<-.5&&length(e)>r*.66?uIris:vec3(.07,.05,.05); vec2 hl=vec2(b.x-sign(b.x)*uEye.x+r*.35,b.y-uEye.y-r*.38); if(max(abs(hl.x),abs(hl.y))<r*.26) c=vec3(1.); } }
+      if(toon){ float ny=b.y-uNose.x,front=step(uSn-.22,b.z); bool nose=abs(uEl)>.5?(ny<.028&&ny>-.05&&ax<uNose.y*(1.+ny/.055)):(length(vec2(b.x/uNose.y,(ny-.01)/(uNose.y*.72)))<1.);
         if(front>.5){ if(nose) c=uNoseC*(ny>.012?1.25:1.); else { float my=ny+.05; if(ax<.013&&my<0.&&my>-.05) c*=.3; float q=length(vec2(ax-.055,my+.04)); if(q<.066&&q>.042&&my<-.04) c*=.3; } } }
     }
   }
@@ -180,7 +181,7 @@ class Hewan {
     const col = (u, h) => { const c = new THREE.Color(h); u.value.set(c.r, c.g, c.b); };
     col(U.uC1, cfg.c[0]); col(U.uC2, cfg.c[1]); col(U.uC3, cfg.c[2]); col(U.uIris, cfg.iris); col(U.uNoseC, cfg.nose || S.hidung);
     BAGIAN.forEach((b, i) => { const h = cfg.cat?.[b], w = U.uCat.value[i]; if (h) { const c = new THREE.Color(h); w.set(c.r, c.g, c.b, (cfg.tebal ?? 100) / 100); } else w.set(0, 0, 0, 0); });
-    U.uPat.value = POLA[cfg.pat] || 0; U.uBaju.value = BAJU[cfg.baju] || 0; U.uSeed.value = cfg.seed || 1; U.uEl.value = S.mataCelah ? 1 : 0;
+    U.uPat.value = POLA[cfg.pat] || 0; U.uBaju.value = BAJU[cfg.baju] || 0; U.uSeed.value = cfg.seed || 1; U.uEl.value = S.mata ?? (S.mataCelah ? 1 : 0);
     U.uEye.value.set(d.ex, d.ey, d.er, d.es || 0); U.uNose.value.set(d.ny, d.nw, 0); U.uSn.value = d.nz;
     this.lukisUlang(cfg.lukis || []);
     const key = JSON.stringify([cfg.sp, cfg.v, cfg.ear, cfg.tail, cfg.baju]); if (key === this.key) return; this.key = key;
@@ -197,6 +198,7 @@ class Hewan {
       s = smin(s, ell(x, y, z, 0, -bh * .02, -bl * .3, bw * .55, bh * .54, bl * .24), .12);
       if (ch > .01) s = smin(s, ell(x, y, z, 0, -bh * (.1 + .18 * ch), 0, bw * (.42 + .32 * ch), bh * (.36 + .3 * ch), bl * .42), .16);
       s = smin(s, ell(x, y, z, 0, bh * .36, bl * .42, bw * .33, bh * .42, bl * .17), .16);
+      if (d.pinggul) s = smin(s, ell(x, y, z, 0, bh * .05, -bl * .2, bw * .56, bh * .64, bl * .36), .12);
       if (d.surai) s = smin(s, ell(x, y, z, 0, bh * .12, bl * .46, bw * .52, bh * .62, .24), .1);
       return s + nBulu(x, y, z);
     };
@@ -224,7 +226,7 @@ class Hewan {
     for (let i = 0; i < 4; i++) {
       const s = i % 2 ? 1 : -1, zz = i < 2 ? 1 : -1, r = lt * (1 + fur * .35), g = new THREE.CylinderGeometry(r * 1.35, r, 1, 9, 5); g.translate(0, -.5, 0);
       setBind(g, (x, y, z) => [x + s * lx, (1 + y) * (ll + bh * .2), z + zz * lz]);
-      const leg = this.mesh(g, bahan(U, 3), this.root), pg = new THREE.SphereGeometry(1, 9, 7); pg.scale(r * 1.25, r * .85, r * 1.55); setBind(pg, (x, y, z) => [x + s * lx, y + .05, z + zz * lz]);
+      const leg = this.mesh(g, bahan(U, 3), this.root), pg = new THREE.SphereGeometry(1, 9, 7); pg.scale(r * 1.25, r * .85, r * 1.55 * (i > 1 && d.tapakB || 1)); setBind(pg, (x, y, z) => [x + s * lx, y + .05, z + zz * lz]);
       const paw = this.mesh(pg, bahan(U, 4), this.root); this.legs.push({ leg, paw, hip: new THREE.Vector3(s * lx, -bh * .16, zz * lz), foot: new THREE.Vector3(s * lx, r * .7, zz * lz) });
     }
     /* ekor: pipa yang titik-titiknya dihitung ulang tiap frame */
@@ -336,7 +338,7 @@ class Hewan {
     for (const q in T) if (q === 'f') for (let i = 0; i < 12; i++) P.f[i] += (T.f[i] - P.f[i]) * k; else P[q] += (T[q] - P[q]) * k;
     this.suka = Math.max(0, this.suka - dt); this.kesal = Math.max(0, this.kesal - dt);
     this.blinkAt -= dt; if (this.blinkAt < -.16) this.blinkAt = 2 + Math.random() * 4; const bl = this.blinkAt < 0 ? 1 : 0;
-    this.U.uBlink.value = Math.max(bl, P.ec); this.U.uPupil.value = P.pu;
+    this.U.uBlink.value = Math.max(bl, P.ec); this.U.uPupil.value = P.pu; if (S.hidungGerak) this.U.uNose.value.x = d.ny + (Math.sin(t * .7) > -.4 ? Math.sin(t * 15) * .009 : 0);
     const lk = 1 - Math.exp(-dt * 7); this.lk[0] += (this.look[0] - this.lk[0]) * lk; this.lk[1] += (this.look[1] - this.lk[1]) * lk;
     this.ts += dt * P.tf; /* fase ekor diintegrasi agar ganti kecepatan tidak melompat */
     const B = this.body; B.position.set(0, this.Y0 + P.y, P.z); B.rotation.set(P.p, 0, P.r); this.mBody.userData.u.uArch.value = P.ar; if (this.mBaju) this.mBaju.userData.u.uArch.value = P.ar;
@@ -353,7 +355,7 @@ class Hewan {
   }
   ekorPose(P) {
     const E = this.d.ekor, n = this.tn, m = this.tm, a = this.tail.geometry.attributes.position.array, seg = E.len / (n - 1), d = this.d, cp = Math.cos(P.p), sp = Math.sin(P.p), Yb = this.Y0 + P.y;
-    let x = 0, y = d.bh * .26, z = -d.bl * .47, el = P.tl + E.lift, yaw = P.ts * 4.5, puf = P.tb; const up = new THREE.Vector3(), f = new THREE.Vector3(), s = new THREE.Vector3();
+    let x = 0, y = d.bh * .26, z = -d.bl * (d.ekorZ || .47), el = P.tl + E.lift, yaw = P.ts * 4.5, puf = P.tb; const up = new THREE.Vector3(), f = new THREE.Vector3(), s = new THREE.Vector3();
     const ring = (i, r) => { up.set(0, Math.cos(el), Math.sin(el)).normalize(); s.crossVectors(f, up).normalize(); up.crossVectors(s, f).normalize(); for (let j = 0; j < m; j++) { const q = j / m * 6.283, c = Math.cos(q) * r, w = Math.sin(q) * r, o = (i * m + j) * 3; a[o] = x + s.x * c + up.x * w; a[o + 1] = y + s.y * c + up.y * w; a[o + 2] = z + s.z * c + up.z * w; } };
     for (let i = 0; i < n; i++) {
       const u = i / (n - 1), w = yaw + Math.sin(this.ts - i * .32) * P.ta * (.3 + u);

@@ -1,5 +1,7 @@
 /* Room: penyimpanan bersama (db) untuk siapa saja penghuninya, dan saluran langsung (room) untuk di mana mereka sekarang.
    Satu pengunjung jadi "tuan rumah" yang menjalankan simulasi; yang lain menampilkan posisi kirimannya. Tuan rumah pergi, pengunjung berikutnya mengambil alih. */
+/* naik setiap kali simulasi mengenal spesies atau gerakan baru: tab yang lebih baru didahulukan jadi tuan rumah */
+const VERSI_SIM = 2;
 const ringkasHash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h.toString(36).padStart(7, '0'); };
 const idAcak = (n = 6) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 window.Awan = typeof Awan === 'undefined' ? null : Awan;
@@ -22,7 +24,10 @@ const Lan = {
   async namaDari(id, punya) { if (id === this.aku) return 'kamu'; if (this.awan) return punya || 'teman'; try { const p = await this.user?.profiles?.([id]); return p?.[id]?.name || 'teman'; } catch { return 'teman'; } }
 };
 class RoomHewan {
-  constructor(id, kait) { this.id = id; this.kait = kait; this.w = new Map(); this.nama = 'Room'; this.net = null; this.tutup = []; this.tn = 0; this.lahir = Date.now(); this.hidup = false; this.siap = false; this.buang = new Set(); this.utamaId = 'u' + ringkasHash(Lan.aku); }
+  constructor(id, kait) { this.id = id; this.kait = kait; this.w = new Map(); this.nama = 'Room'; this.net = null; this.tutup = []; this.tn = 0; this.lahir = Date.now(); this.hidup = false; this.siap = false; this.buang = new Set(); this.dasarId = this.utamaId = 'u' + ringkasHash(Lan.aku); }
+  /* satu hewan utama per spesies, supaya ganti dari kucing ke kelinci tidak menimpa kucingnya */
+  pilihUtama(sp) { const w = this.w.get(this.dasarId); return this.utamaId = !w || w.cfg.sp === sp ? this.dasarId : this.dasarId + '_' + sp; }
+  milikUtama(w) { return w.oleh === Lan.aku && (w.id === this.dasarId || w.id.startsWith(this.dasarId + '_')); }
   get koleksi() { return Lan.db.collection(`rooms/${this.id}/hewan`); }
   async buka() {
     if (Lan.awan) Awan.sambung();
@@ -45,8 +50,8 @@ class RoomHewan {
   }
   hapus(w) { this.w.delete(w.id); this.buang.add(w.id); w.kirim = ''; return (w.antre || Promise.resolve()).then(() => this.koleksi.doc(w.id).delete()).catch(e => this.kait.gagal(e)); }
   /* yang paling lama hadir dan layarnya sedang terbuka menjadi tuan rumah */
-  tuan() { let t = null; for (const p of this.net?.peers() || []) { const h = +p.presence.h; if (p.kind !== 'viewer' || !h || !p.sameTab && Date.now() - p.updatedAt > 5000) continue; if (!t || h < +t.presence.h || h === +t.presence.h && p.peer < t.peer) t = p; } return t; }
-  tampil(v) { this.hidup = v; this.net?.presence({ h: v && !document.hidden ? this.lahir : 0, s: null }).catch(() => { }); }
+  tuan() { let t = null; for (const p of this.net?.peers() || []) { const h = +p.presence.h; if (p.kind !== 'viewer' || !h || !p.sameTab && Date.now() - p.updatedAt > 5000) continue; const v = +p.presence.v || 1, w = t && (+t.presence.v || 1); if (!t || v > w || v === w && (h < +t.presence.h || h === +t.presence.h && p.peer < t.peer)) t = p; } return t; }
+  tampil(v) { this.hidup = v; this.net?.presence({ h: v && !document.hidden ? this.lahir : 0, v: VERSI_SIM, s: null }).catch(() => { }); }
   kirimAksi(d) { this.net?.emit('aksi', d).catch(() => { }); }
   orang() { const s = new Set(); for (const p of this.net?.peers() || []) if (p.kind === 'viewer') s.add(p.by || p.peer); return Math.max(1, s.size); }
   frame(dt, teras) {

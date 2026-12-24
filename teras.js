@@ -102,17 +102,18 @@ class Teras {
   rumahKah(x, z, p = 0) { return x > -5.4 - p && x < 4.2 + p && z > -6.5 - p && z < -5 + p; }
   nabrak(x, z) { return daratan(x, z) > -1.5 || this.rumahKah(x, z, .2) || z < -6 && Math.abs(x) < 8 || this.halang.some(h => h[3] !== 3 && Math.hypot(x - h[0], z - h[1]) < h[2] + .4); }
   sibuk(A) { return A.kejar || A.dus || A.tengger || A.pindah || A.rute || A.buru || A.via?.length; }
-  bersih(A) { A.dus = false; A.zz = 0; A.rute = A.lihat = A.incarT = A.buru = A.via = null; A.lama = A.hop = 0; A.macet = 0; }
+  bersih(A) { A.dus = false; A.zz = 0; A.rute = A.lihat = A.incarT = A.buru = A.via = null; A.tiba = null; A.lama = A.hop = 0; A.macet = 0; }
   /* lintas musim lewat gerbang, supaya tidak ada yang memotong laut */
   tuju(A, x, z, lari, lalu) {
     const a = zona(A.x, A.z), b = zona(x, z), V = []; if (a !== b) { if (a !== 'semi') V.push(GERBANG[a]); if (b !== 'semi') V.push(GERBANG[b]); lari = true; } V.push([x, z]); let q = 0, px = A.x, pz = A.z; for (const v of V) { q += Math.hypot(v[0] - px, v[1] - pz); [px, pz] = v; }
     A.mau = lari ? 'lari' : 'jalan'; [A.tx, A.tz] = V.shift(); A.via = V; A.sisa = Math.max(9, q / (lari ? 2.7 : .72) * 1.4); A.lalu = lalu || 'diam';
   }
   pikir(A) {
-    this.bersih(A); const kc = A.pet.S.mataCelah, r = Math.random(), m = zona(A.x, A.z), [x, z] = this.titikBebas(Math.random() < .6 ? A : null, m), jauh = Math.hypot(x - A.x, z - A.z) > 5, d = a => a[Math.random() * a.length | 0];
+    this.bersih(A); const kc = A.pet.S.id === 'kucing', r = Math.random(), m = zona(A.x, A.z), [x, z] = this.titikBebas(Math.random() < .6 ? A : null, m), jauh = Math.hypot(x - A.x, z - A.z) > 5, d = a => a[Math.random() * a.length | 0];
     const santai = (q, a, b) => { A.mau = q; A.sisa = a + Math.random() * b; }, ke = (a, b, lari, lalu, lihat, lama) => { this.tuju(A, a, b, lari, lalu); A.lihat = lihat || null; A.lama = lama || 0; }, keliling = (c, R, lari, lalu, lama) => { const q = Math.atan2(A.z - c[1], A.x - c[0]) + (Math.random() - .5) * 1.6; ke(c[0] + Math.cos(q) * R, c[1] + Math.sin(q) * R, lari, lalu, c, lama); };
     const naik = () => { const p = this.tengger.filter(p => p.m === m && (kc || p.semua) && !this.agen.some(b => b.tengger === p || b.incarT === p)); if (!p.length) return this.tuju(A, x, z); const q = d(p); this.tuju(A, q.kx, q.kz, Math.random() < .5); A.incarT = q; };
     if (Math.random() < .16) { const [a, b] = this.titikBebas(null, d(URUT.filter(q => q !== m))); return this.tuju(A, a, b, true); }
+    if (A.pet.S.pikir) return A.pet.S.pikir(A, this, { r, m, x, z, jauh, d, santai, ke, keliling, naik });
     if (m === 'dingin') {
       const es = () => { const q = Math.random() * 6.283, R = ES[2] * .7; ke(ES[0] + Math.cos(q) * R, ES[1] + Math.sin(q) * R, true, 'duduk'); };
       if (r < (kc ? .42 : .16)) keliling(API, 2.2, kc, kc ? d(['roti', 'uleni', 'duduk']) : d(['tidur', 'duduk']), 1); else if (r < .56) es(); else if (r < .66) naik(); else if (kc) r < .8 ? santai('duduk', 2, 2) : this.tuju(A, x, z, jauh); else r < .8 ? santai('main', 2, 2) : r < .88 ? santai('kibas', 1, .4) : this.tuju(A, x, z, true); return;
@@ -135,7 +136,7 @@ class Teras {
     for (const e of s.a.slice(0, 40)) { const A = P.get(e?.[0]), v = Array.isArray(e) && e.slice(1); if (A && ok(v) && v.length === 5) A.net = { x: v[0] / 100, z: v[1] / 100, arah: v[2] / 100, mau: MAU[v[3]] || 'diam', y: v[4] / 100 }; }
     if (ok(s.b) && s.b.length === 2) this.bolaNet = [s.b[0] / 100, s.b[1] / 100]; this.laser = ok(s.l) && s.l.length === 2 ? { x: s.l[0] / 100, z: s.l[1] / 100, sisa: .6 } : null;
   }
-  ambilAlih() { for (const A of this.agen) { this.bersih(A); A.kejar = 0; A.pindah = A.tengger = A.net = null; A.mau = 'diam'; A.sisa = Math.random() * 2; A.naik = Math.min(A.naik, .06); } this.bolaNet = null; }
+  ambilAlih() { for (const A of this.agen) { this.bersih(A); A.kejar = 0; A.pindah = A.tengger = A.net = null; A.mau = 'diam'; A.sisa = Math.random() * 2; A.naik = clamp(A.naik, 0, .06); } this.bolaNet = null; }
   frameTamu(dt, t) {
     const k = 1 - Math.exp(-dt * 9), B = this.bola, n = this.bolaNet; if (n) { const x = B.x + (n[0] - B.x) * k, z = B.z + (n[1] - B.z) * k; B.m.rotateOnWorldAxis(new THREE.Vector3(1, 0, 0), (z - B.z) / .27); B.m.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), -(x - B.x) / .27); B.x = x; B.z = z; B.m.position.set(x, .27 + this.dasar(x, z), z); }
     for (const A of this.agen) {
@@ -145,6 +146,11 @@ class Teras {
   }
   emosi(A, nama, warna, n = 1, diam) { if (!diam && nama !== 'tidur') this.padaEmo?.(A, nama, warna, n); for (let i = 0; i < n; i++) { const s = emo(nama, warna); s.scale.set(.55, .5, 1); s.position.set(A.x + (Math.random() - .5) * .6, 1.25 + A.naik + Math.random() * .3, A.z); s.userData.umur = -i * .12; this.scene.add(s); this.emo.push(s); } }
   lompatKe(A, x, z, y, lalu) { A.pindah = { a: [A.x, A.z, A.naik], b: [x, z, y], t: 0, d: .42 + Math.abs(y - A.naik) * .13, lalu }; A.hadap = Math.atan2(x - A.x, z - A.z); A.mau = 'lari'; }
+  /* liang kelinci: masuk di satu musim, keluar di musim lain */
+  lewatLiang(A) {
+    const L = this.liang, m = zona(A.x, A.z), a = L.find(l => zona(l[0], l[1]) === m); if (!a) return; const b = acakDari(L.filter(l => l !== a)); this.tuju(A, a[0], a[1] + 1, true);
+    A.tiba = () => { this.letus(a[0], .1, a[1], ['#8a5f3c', '#6e4a2e'], 9, .7); this.lompatKe(A, a[0], a[1], -1.6, () => { A.pindah = { a: [a[0], a[1], -1.6], b: [a[0], a[1], -1.6], t: 0, d: 1.8, lalu: () => { A.x = A.lx = b[0]; A.z = A.lz = b[1]; this.letus(b[0], .1, b[1], ['#8a5f3c', '#6e4a2e'], 9, .7); this.lompatKe(A, b[0], b[1] + 1.1, 0, () => { A.mau = 'tegak'; A.sisa = 2.4; }); } }; }); };
+  }
   tendang(dx, dz, v) { const b = this.bola, d = Math.hypot(dx, dz) || 1; b.vx = dx / d * v; b.vz = dz / d * v; b.cd = .35; }
   bolaFrame(dt) {
     const b = this.bola; b.cd -= dt; const k = Math.exp(-dt * .75); b.vx *= k; b.vz *= k; if (Math.hypot(b.vx, b.vz) < .06) b.vx = b.vz = 0; let x = b.x + b.vx * dt, z = b.z + b.vz * dt; const pantul = (nx, nz) => { const q = b.vx * nx + b.vz * nz; if (q < 0) { b.vx -= 1.7 * q * nx; b.vz -= 1.7 * q * nz; } };
@@ -181,8 +187,9 @@ class Teras {
     const lepas = A => !A.dus && !A.tengger && !A.pindah;
     for (let i = 0; i < this.agen.length; i++) for (let j = i + 1; j < this.agen.length; j++) { const A = this.agen[i], B = this.agen[j], x = A.x - B.x, z = A.z - B.z, D = Math.hypot(x, z) || .01; if (D < 1.05 && lepas(A) && lepas(B)) { const k = (1.05 - D) / D * Math.min(1, dt * 4) * .5; A.x += x * k; A.z += z * k; B.x -= x * k; B.z -= z * k; } }
     for (const A of this.agen) {
-      const p = A.pet; A.sisa -= dt; A.cd -= dt; const kc = p.S.mataCelah, B = this.bola;
-      if (this.laser && !A.kejar && !A.tengger && !A.pindah && !A.rute && A.cd < 4 && (kc || A.milik || A.nama.length % 2) && Math.hypot(A.x - this.laser.x, A.z - this.laser.z) < 9) { this.bersih(A); A.kejar = 1; A.mau = kc ? 'incar' : 'duduk'; A.sisa = .5 + Math.random() * .7; this.emosi(A, 'seru', '#ffd23f'); }
+      const p = A.pet; A.sisa -= dt; A.cd -= dt; const kc = p.S.id === 'kucing', B = this.bola;
+      if (this.laser && p.S.abaiLaser && !this.sibuk(A) && A.cd < 4 && Math.hypot(A.x - this.laser.x, A.z - this.laser.z) < 6) { this.bersih(A); A.mau = 'tegak'; A.sisa = 2.6; A.cd = 9; A.hadap = Math.atan2(this.laser.x - A.x, this.laser.z - A.z); this.emosi(A, 'seru', '#ffd23f'); }
+      if (this.laser && !p.S.abaiLaser && !A.kejar && !A.tengger && !A.pindah && !A.rute && A.cd < 4 && (kc || A.milik || A.nama.length % 2) && Math.hypot(A.x - this.laser.x, A.z - this.laser.z) < 9) { this.bersih(A); A.kejar = 1; A.mau = kc ? 'incar' : 'duduk'; A.sisa = .5 + Math.random() * .7; this.emosi(A, 'seru', '#ffd23f'); }
       if (A.pindah) { /* melompat ke atau dari tempat bertengger */
         const q = A.pindah; q.t += dt / q.d; const u = Math.min(1, q.t), s = u * u * (3 - 2 * u); A.x = mix(q.a[0], q.b[0], s); A.z = mix(q.a[1], q.b[1], s); A.naik = mix(q.a[2], q.b[2], Math.sin(u * Math.PI / 2)) + Math.sin(u * Math.PI) * .45; if (u >= 1) { A.pindah = null; A.naik = q.b[2]; q.lalu(); }
       } else if (A.kejar) {
@@ -198,11 +205,12 @@ class Teras {
         if (A.hop && !A.via?.length && D < 1.25) { A.lompat = .5; A.hop = 0; }
         if (A.via?.length && D < 1) { [A.tx, A.tz] = A.via.shift(); }
         else if (!A.buru && D < (A.rute ? .35 : .16)) {
-          if (A.rute && A.rute.length) { const q = A.rute.shift(); A.tx = q[0]; A.tz = q[1]; A.rute.siap = q[2]; A.sisa = 9; if (!A.rute.length) { A.rute = null; A.lalu = kc ? 'duduk' : 'main'; this.emosi(A, 'nada', '#ffd23f', 2); } }
+          if (A.rute && A.rute.length) { const q = A.rute.shift(); A.tx = q[0]; A.tz = q[1]; A.rute.siap = q[2]; A.sisa = 9; if (!A.rute.length) { A.rute = null; A.lalu = p.S.girang; this.emosi(A, 'nada', '#ffd23f', 2); } }
+          else if (A.tiba) { const f = A.tiba; A.tiba = null; f(); }
           else if (A.incarT) { const g = A.incarT; A.incarT = null; if (this.agen.some(b => b.tengger === g)) { A.mau = 'duduk'; A.sisa = 2; } else { A.tengger = g; this.lompatKe(A, g.x, g.z, g.y, () => { A.mau = kc ? acakDari(['roti', 'duduk', 'roti']) : 'duduk'; A.sisa = 9 + Math.random() * 10; A.hadap = g.hadap ?? (Math.random() - .5) * 1.4; }); } }
           else { A.mau = A.lalu || 'diam'; A.sisa = A.dus ? 10 : A.lama ? 8 + Math.random() * 8 : A.mau === 'kibas' ? 1.1 : A.lihat || A.mau === 'uleni' || A.mau === 'main' ? 3.5 + Math.random() * 3 : 1.5 + Math.random() * 2; if (A.lihat) A.hadap = Math.atan2(A.lihat[0] - A.x, A.lihat[1] - A.z); if (A.dus) { A.x = this.kardus[0]; A.z = this.kardus[1]; A.hadap = 0; } }
         } else {
-          const v = (A.mau === 'lari' ? 2.7 : .72) * dt, a = A.arah; const es = Math.hypot(A.x - ES[0], A.z - ES[1]) < ES[2] - .2, kl = es ? Math.min(1, dt * 1.3) : 1; A.gx = (A.gx || 0) + (Math.sin(a) * v / dt - (A.gx || 0)) * kl; A.gz = (A.gz || 0) + (Math.cos(a) * v / dt - (A.gz || 0)) * kl; let nx = A.x + A.gx * dt, nz = A.z + A.gz * dt; for (const h of this.halang) { if (h[3] === 1 && A.dus || h[3] === 2 && A.rute || h[3] === 3 && !kc) continue; const q = Math.hypot(nx - h[0], nz - h[1]), R = h[2] + .38; if (q < R && q > .01) { const s = Math.sign((h[0] - A.x) * dz - (h[1] - A.z) * dx) || 1; nx = h[0] + (nx - h[0]) / q * R + (nz - h[1]) / q * v * s; nz = h[1] + (nz - h[1]) / q * R - (nx - h[0]) / q * v * s; } }
+          const v = (A.mau === 'lari' ? 2.7 : .72) * dt, a = A.arah; const es = Math.hypot(A.x - ES[0], A.z - ES[1]) < ES[2] - .2, kl = es ? Math.min(1, dt * 1.3) : 1; A.gx = (A.gx || 0) + (Math.sin(a) * v / dt - (A.gx || 0)) * kl; A.gz = (A.gz || 0) + (Math.cos(a) * v / dt - (A.gz || 0)) * kl; let nx = A.x + A.gx * dt, nz = A.z + A.gz * dt; for (const h of this.halang) { if (h[3] === 1 && A.dus || h[3] === 2 && A.rute || h[3] === 3 && p.S.renang) continue; const q = Math.hypot(nx - h[0], nz - h[1]), R = h[2] + .38; if (q < R && q > .01) { const s = Math.sign((h[0] - A.x) * dz - (h[1] - A.z) * dx) || 1; nx = h[0] + (nx - h[0]) / q * R + (nz - h[1]) / q * v * s; nz = h[1] + (nz - h[1]) / q * R - (nx - h[0]) / q * v * s; } }
           { const p = { x: nx, z: nz }; if (keDarat(p, -1.1)) { nx = p.x; nz = p.z; } }
           if (this.rumahKah(nx, nz)) { if (A.z >= -5) nz = -5; else if (A.z <= -6.5) nz = -6.5; else nx = A.x < 0 ? -5.4 : 4.2; }
           A.macet = Math.hypot(nx - A.tx, nz - A.tz) > D - v * .15 ? A.macet + dt : Math.max(0, A.macet - dt); A.x = nx; A.z = nz; if (A.macet > 1.1 && !A.kejar) { A.macet = 0; if (A.buru) A.sisa = 0; else this.pikir(A); }
@@ -211,7 +219,7 @@ class Teras {
       }
       else if (!A.pindah && !A.tengger && Math.hypot(A.gx || 0, A.gz || 0) > .12) { /* meluncur di es */ if (Math.hypot(A.x - ES[0], A.z - ES[1]) < ES[2] - .2) { const g = Math.hypot(A.gx, A.gz), k = Math.exp(-dt * .9); A.x += A.gx * dt; A.z += A.gz * dt; A.gx *= k; A.gz *= k; A.hadap = null; A.arah += g * dt * 1.6; } else A.gx = A.gz = 0; }
       if (A.hadap != null) { let s = A.hadap - A.arah; s = Math.atan2(Math.sin(s), Math.cos(s)); A.arah += s * Math.min(1, dt * (A.mau === 'lari' ? 9 : 6)); }
-      if (A.lompat > 0) A.lompat -= dt; const lp = A.lompat > 0 ? Math.sin(A.lompat / .5 * Math.PI) * .62 : 0; A.lp = Math.max(0, lp); if (!A.pindah) A.naik += ((A.tengger ? A.tengger.y : this.dasar(A.x, A.z, !kc)) - A.naik) * Math.min(1, dt * 10);
+      if (A.lompat > 0) A.lompat -= dt; const lp = A.lompat > 0 ? Math.sin(A.lompat / .5 * Math.PI) * .62 : 0; A.lp = Math.max(0, lp); if (!A.pindah) A.naik += ((A.tengger ? A.tengger.y : this.dasar(A.x, A.z, p.S.renang)) - A.naik) * Math.min(1, dt * 10);
       this.tampil(A, dt); this.sifat(A, dt, t); A.zz = (A.mau === 'roti' || A.mau === 'tidur') && !A.pindah ? 1 : 0;
       if (A.zz && Math.random() < dt * .16) this.emosi(A, 'tidur', '#ffffff');
     }
@@ -226,10 +234,12 @@ class Teras {
   temu() {
     for (let i = 0; i < this.agen.length; i++) for (let j = i + 1; j < this.agen.length; j++) {
       const A = this.agen[i], B = this.agen[j], D = Math.hypot(A.x - B.x, A.z - B.z); if (D > 1.5 || D < .01 || A.cd > 0 || B.cd > 0 || this.sibuk(A) || this.sibuk(B) || ['roti', 'tidur'].includes(A.mau) || ['roti', 'tidur'].includes(B.mau)) continue;
-      const ka = A.pet.S.mataCelah, kb = B.pet.S.mataCelah; A.hadap = Math.atan2(B.x - A.x, B.z - A.z); B.hadap = A.hadap + Math.PI; A.cd = B.cd = 12 + Math.random() * 10;
-      if (ka !== kb) { const K = ka ? A : B, W = ka ? B : A; if (Math.random() < .5) { K.mau = 'mendesis'; K.sisa = 2.2; this.emosi(K, 'seru', '#ff4a3d', 1); W.mau = 'main'; W.sisa = 2.4; } else { K.mau = 'duduk'; W.mau = 'duduk'; K.sisa = W.sisa = 3; this.emosi(K, 'hati', '#ff5a7a', 2); } }
-      else if (ka) { A.mau = B.mau = 'diam'; A.sisa = B.sisa = 2.2; this.emosi(A, 'hati', '#ff5a7a', 2); }
-      else { A.mau = 'main'; A.sisa = 1.6; B.mau = 'main'; B.sisa = 1.2; this.emosi(B, 'nada', '#ffd23f', 2); }
+      const ia = A.pet.S.id, ib = B.pet.S.id, ada = q => ia === q || ib === q; A.hadap = Math.atan2(B.x - A.x, B.z - A.z); B.hadap = A.hadap + Math.PI; A.cd = B.cd = 12 + Math.random() * 10; const atur = (X, m, t) => { X.mau = m; X.sisa = t; };
+      if (ia === ib) {
+        if (ia === 'kucing') { atur(A, 'diam', 2.2); atur(B, 'diam', 2.2); this.emosi(A, 'hati', '#ff5a7a', 2); } else if (ia === 'kelinci') { atur(A, 'cuci', 2.4); atur(B, 'binky', 2.1); this.emosi(A, 'hati', '#ff5a7a', 2); } else { atur(A, 'main', 1.6); atur(B, 'main', 1.2); this.emosi(B, 'nada', '#ffd23f', 2); }
+      } else if (ada('kelinci')) { /* kelinci berdiri mengamati; yang lain kalem, lalu biasanya jadi teman */
+        const K = ia === 'kelinci' ? A : B, W = K === A ? B : A; atur(K, 'tegak', 2.2); atur(W, 'duduk', 2.6); if (Math.random() < .65) this.emosi(K, 'hati', '#ff5a7a', 2); else { this.emosi(K, 'seru', '#ffd23f'); K.mau = 'binky'; }
+      } else { const K = ia === 'kucing' ? A : B, W = K === A ? B : A; if (Math.random() < .5) { atur(K, 'mendesis', 2.2); this.emosi(K, 'seru', '#ff4a3d', 1); atur(W, 'main', 2.4); } else { atur(K, 'duduk', 3); atur(W, 'duduk', 3); this.emosi(K, 'hati', '#ff5a7a', 2); } }
     }
   }
   kamera(w, h) { const c = this.cam, a = w / h, d = this.d = (a > 1.35 ? 19 : a > 1 ? 21 : 27) * this.jarak, f = this.fokus; c.aspect = a; c.position.set(f.x + Math.sin(this.az) * d * .82, .2 + d * .58, f.z + Math.cos(this.az) * d * .82); c.lookAt(f.x, .2, f.z); c.updateProjectionMatrix(); c.updateMatrixWorld(); this.fr.setFromProjectionMatrix(_m.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); }
@@ -237,5 +247,5 @@ class Teras {
   geser(dx, dy, H) { const k = 2 * this.d * Math.tan(Math.PI / 12) / H, s = Math.sin(this.az), c = Math.cos(this.az), q = dy * k / .58, f = this.fokus; this.ikut = this.terbang = null; f.x += -dx * k * c - q * s; f.z += dx * k * s - q * c; keDarat(f, 1.5); }
 }
 Object.assign(Teras.prototype, MusimHidup); const _s3 = new THREE.Sphere(new THREE.Vector3(), 1.6);
-const MAU = ['diam', 'jalan', 'lari', 'duduk', 'roti', 'ngulet', 'uleni', 'kibas', 'main', 'tidur', 'incar', 'mendesis'];
+const MAU = ['diam', 'jalan', 'lari', 'duduk', 'roti', 'ngulet', 'uleni', 'kibas', 'main', 'tidur', 'incar', 'mendesis', 'tegak', 'cuci', 'binky', 'makan'];
 const acakDari = a => a[Math.random() * a.length | 0];
